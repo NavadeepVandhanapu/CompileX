@@ -48,6 +48,9 @@ public class ExecutionResultEntity {
     @Column(length = 512)
     private String message;
 
+    @Column(name = "trace_data", columnDefinition = "TEXT")
+    private String traceData;
+
     public ExecutionResultEntity() {
         this.id = UUID.randomUUID().toString();
     }
@@ -56,6 +59,13 @@ public class ExecutionResultEntity {
                                  String stdout, String stderr, String compilerOutput,
                                  Integer exitCode, Long executionTimeMs, Long memoryUsedBytes,
                                  boolean simulation, String message) {
+        this(submission, status, stdout, stderr, compilerOutput, exitCode, executionTimeMs, memoryUsedBytes, simulation, message, null);
+    }
+
+    public ExecutionResultEntity(SubmissionEntity submission, SubmissionStatus status,
+                                 String stdout, String stderr, String compilerOutput,
+                                 Integer exitCode, Long executionTimeMs, Long memoryUsedBytes,
+                                 boolean simulation, String message, String traceData) {
         this.id = UUID.randomUUID().toString();
         this.submission = submission;
         this.status = status;
@@ -68,6 +78,7 @@ public class ExecutionResultEntity {
         this.completedAt = Instant.now();
         this.simulation = simulation;
         this.message = message;
+        this.traceData = traceData;
     }
 
     public String getId() { return id; }
@@ -105,4 +116,7 @@ public class ExecutionResultEntity {
 
     public String getMessage() { return message; }
     public void setMessage(String message) { this.message = message; }
+
+    public String getTraceData() { return traceData; }
+    public void setTraceData(String traceData) { this.traceData = traceData; }
 }

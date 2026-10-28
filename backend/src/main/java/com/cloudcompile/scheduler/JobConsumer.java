@@ -6,6 +6,10 @@ import com.cloudcompile.entity.SubmissionEntity;
 import com.cloudcompile.model.SubmissionStatus;
 import com.cloudcompile.repository.ExecutionResultRepository;
 import com.cloudcompile.repository.SubmissionRepository;
+import com.cloudcompile.sandbox.ExecutionCommand;
+import com.cloudcompile.sandbox.ExecutionOutput;
+import com.cloudcompile.sandbox.SandboxEngine;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -21,15 +25,22 @@ public class JobConsumer {
 
     private final SubmissionRepository submissionRepository;
     private final ExecutionResultRepository executionResultRepository;
+    private final SandboxEngine sandboxEngine;
+    private final ObjectMapper objectMapper;
 
     public JobConsumer(SubmissionRepository submissionRepository,
-                       ExecutionResultRepository executionResultRepository) {
+                       ExecutionResultRepository executionResultRepository,
+                       SandboxEngine sandboxEngine,
+                       ObjectMapper objectMapper) {
         this.submissionRepository = submissionRepository;
         this.executionResultRepository = executionResultRepository;
+        this.sandboxEngine = sandboxEngine;
+        this.objectMapper = objectMapper;
     }
 
     /**
-     * Consumes jobs from RabbitMQ with strict idempotency protection against duplicate delivery.
+     * Consumes jobs from RabbitMQ with strict idempotency protection against duplicate delivery
+     * and delegates to the isolated Docker sandbox engine.
      */
     @RabbitListener(queues = RabbitMqConfig.COMPILATION_QUEUE)
     @Transactional
@@ -56,27 +67,53 @@ public class JobConsumer {
         submissionRepository.save(submission);
         log.info("Submission '{}' transitioned to RUNNING.", submission.getId());
 
-        // Milestone 4 Stage: Acknowledge scheduler intake and store pending/staged execution result
-        // Note: Real Docker container sandboxing is implemented in Milestone 5.
+        // Construct sandbox execution command
+        ExecutionCommand command = new ExecutionCommand(
+                payload.submissionId(),
+                payload.language(),
+                payload.sourceCode(),
+                payload.stdin(),
+                payload.traceRequested(),
+                payload.timeoutSeconds(),
+                payload.memoryMb(),
+                payload.maxOutputBytes(),
+                1000 // default max trace steps
+        );
+
+        // Execute inside disposable container sandbox
+        ExecutionOutput output = sandboxEngine.execute(command);
+
+        String traceJson = null;
+        if (output.trace() != null) {
+            try {
+                traceJson = objectMapper.writeValueAsString(output.trace());
+            } catch (Exception e) {
+                log.warn("Failed to serialize trace for submission '{}': {}", submission.getId(), e.getMessage());
+            }
+        }
+
+        // Persist execution result record
         ExecutionResultEntity result = new ExecutionResultEntity(
                 submission,
-                SubmissionStatus.ACCEPTED,
-                "[SCHEDULER] Job successfully dequeued from RabbitMQ and validated.\n" +
-                "[SCHEDULER] Status: Stage B Scheduler verified. Disposable Docker sandbox scheduled for Milestone 5.\n",
-                "",
-                null,
-                0,
-                110L,
-                18874368L, // ~18 MB
-                true,
-                "Milestone 4: RabbitMQ queue processing and PostgreSQL persistence verified."
+                output.status(),
+                output.stdout(),
+                output.stderr(),
+                output.compilerOutput(),
+                output.exitCode(),
+                output.executionTimeMs(),
+                output.memoryUsedBytes(),
+                !output.isSandboxed(),
+                output.message(),
+                traceJson
         );
 
         executionResultRepository.save(result);
+        submission.setExecutionResult(result);
 
-        // Transition 2: RUNNING -> ACCEPTED
-        submission.setStatus(SubmissionStatus.ACCEPTED);
+        // Transition 2: RUNNING -> Resulting status (ACCEPTED, COMPILATION_ERROR, TIMEOUT, etc.)
+        submission.setStatus(output.status());
         submissionRepository.save(submission);
-        log.info("Submission '{}' successfully processed and persisted.", submission.getId());
+        log.info("Submission '{}' finished with status '{}' (Exit code: {}, Duration: {}ms)",
+                submission.getId(), output.status(), output.exitCode(), output.executionTimeMs());
     }
 }

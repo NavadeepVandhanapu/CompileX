@@ -6,17 +6,22 @@ import com.cloudcompile.model.Language;
 import com.cloudcompile.model.SubmissionStatus;
 import com.cloudcompile.repository.ExecutionResultRepository;
 import com.cloudcompile.repository.SubmissionRepository;
+import com.cloudcompile.sandbox.DockerProcessExecutor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.when;
 
 @SpringBootTest
 class IdempotentJobConsumerTest {
@@ -30,10 +35,18 @@ class IdempotentJobConsumerTest {
     @Autowired
     private ExecutionResultRepository executionResultRepository;
 
+    @MockitoBean
+    private DockerProcessExecutor processExecutor;
+
     @BeforeEach
     void cleanUp() {
         executionResultRepository.deleteAll();
         submissionRepository.deleteAll();
+
+        // Default mock behavior: Docker daemon is active and commands return success
+        when(processExecutor.isDaemonRunning()).thenReturn(true);
+        when(processExecutor.runCommand(any(), any(), any(), anyInt()))
+                .thenReturn(new DockerProcessExecutor.ProcessResult(0, "Hello CloudCompile\n", "", 55L, false));
     }
 
     @Test
@@ -70,7 +83,8 @@ class IdempotentJobConsumerTest {
         assertThat(results).hasSize(1);
         assertThat(results.get(0).getSubmission().getId()).isEqualTo(submissionId);
         assertThat(results.get(0).getStatus()).isEqualTo(SubmissionStatus.ACCEPTED);
-        assertThat(results.get(0).getStdout()).contains("[SCHEDULER]");
+        assertThat(results.get(0).getStdout()).contains("Hello CloudCompile");
+        assertThat(results.get(0).getExecutionTimeMs()).isEqualTo(55L);
     }
 
     @Test
