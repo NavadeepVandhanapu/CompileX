@@ -1,21 +1,28 @@
 # CloudCompile — Architecture Specification
 
-> **Title:** Online Compiler as a Cloud Service: A Cloud-Based Architecture for Multi-Language Code Compilation and Execution  
+> **Title:** Online Compiler as a Cloud Service: A Cloud-Based Architecture for Multi-Language Code Compilation, Sandboxed Execution, and Visual Learning  
 > **Platform Name:** CloudCompile  
+> **Subtitle:** Online Compiler as a Cloud Service  
 > **Tagline:** Write Anywhere. Compile in the Cloud.  
-> **Document Status:** Architectural Baseline (Milestone 1)
+> **Document Status:** Architectural Baseline & Learning Environment Specification (Updated for Milestone 2 Approved Baseline)
 
 ---
 
 ## 1. System Overview and Goals
 
-CloudCompile is a cloud-native, multi-language compilation and execution platform designed in alignment with the IEEE research architecture for online compilers. The system decouples interactive client requests from heavy, untrusted compilation and execution workloads using an asynchronous message queue, dedicated execution workers, and isolated disposable sandboxes.
+CloudCompile combines a production-grade cloud online compiler with an interactive programming-learning platform. It adheres to the primary architectural principles of the reference IEEE paper—asynchronous queue decoupling, disposable container sandboxing, persistent storage, and WebSocket streaming—while extending the environment to support pedagogical features:
+1. **Multi-Language Sandboxed Compilation & Execution:** Secure, low-latency execution of Java, Python, C, and C++ code.
+2. **Step-by-Step Program Execution Tracing:** Dynamic execution stepping displaying the active line, call stack, and variable states.
+3. **Data Structure & Algorithm (DSA) Animations:** Visual representations of sorting, searching, linked lists, stacks, queues, trees, and graphs.
+4. **Interactive Debugging:** Breakpoints, stepping controls, and variable inspection.
+5. **Privacy-Conscious AI Code Explainer:** Modular code explanations, debugging suggestions, and computational complexity analysis ($O(n)$ time/space) without compromising privacy.
+6. **Learning Exercises & Code Persistence:** Structured programming exercises and saved submission history.
 
-### Primary Design Goals
-1. **Security & Sandboxing:** Execute untrusted user-submitted code without endangering host integrity, API availability, or other tenants' data.
-2. **Decoupled Asynchronous Lifecycle:** Non-blocking request acceptance (HTTP 202) backed by a reliable message broker (RabbitMQ) preventing API thread starvation.
-3. **Observability & Traceability:** Measure every phase of the execution lifecycle (queue time, sandbox setup, compilation, runtime, cleanup) with Prometheus and structured logs.
-4. **Graceful Degraded Mode for Resource-Constrained Environments:** Support local development and testing with a mock worker when Docker or container virtualization is unavailable or stopped.
+### Guiding Architectural Principles
+- **Strict Modularity:** Code editing, sandbox execution, execution tracing, DSA animation, and AI assistance reside behind clear abstractions.
+- **Resource Discipline:** Fits on a modest personal laptop with zero paid cloud dependency during development; Docker containerization is required only during worker milestones (M5+).
+- **Ground Truth & Scientific Integrity:** Traces and sandbox telemetry reflect genuine runtime metrics. Tracing overhead is measured, not assumed.
+- **Privacy by Default:** AI features are strictly opt-in and decoupled from compilation. Source code is never forwarded to external third parties without explicit user configuration and consent.
 
 ---
 
@@ -23,140 +30,214 @@ CloudCompile is a cloud-native, multi-language compilation and execution platfor
 
 ```mermaid
 flowchart TD
-    subgraph Client["Presentation Tier"]
-        UI["React + Vite + Monaco Client"]
+    subgraph Presentation["Presentation Tier (React + Vite + Tailwind)"]
+        UI["Code Editor (Monaco)"]
         WSClient["WebSocket Client (/ws/run/{id})"]
+        DSACanvas["DSA Algorithm Canvas (Sorting, Search, Trees)"]
+        TraceViewer["Step-by-Step Execution Stepper"]
+        AIExplainer["AI Code Explainer & Complexity Drawer"]
     end
 
-    subgraph Gateway["Application Tier (Spring Boot)"]
-        API["REST API (/api/v1)"]
+    subgraph Gateway["Application Tier (Spring Boot 3.4+)"]
+        API["REST Gateway (/api/v1)"]
         Val["Validation & Quota Enforcer"]
         SubService["Submission Orchestrator"]
-        WSGateway["WebSocket Notification Relay"]
+        TraceService["Execution Trace Coordinator"]
+        ExerciseService["Learning Catalog Service"]
+        AIService["AI Assistance Gateway (Decoupled/Opt-in)"]
+        WSGateway["WebSocket Live Relay"]
         DB[(PostgreSQL)]
     end
 
-    subgraph Messaging["Message Broker"]
+    subgraph Messaging["Message Broker (RabbitMQ)"]
         RMQ_EX["compile.exchange (Direct/Topic)"]
         RMQ_Q["compile.submissions.queue"]
+        RMQ_TRACE_Q["compile.trace.queue"]
         RMQ_DLQ["compile.submissions.dlq"]
     end
 
-    subgraph Execution["Execution Tier (Worker)"]
-        Worker["Execution Worker Daemon"]
-        Pool["Warm/Cold Container Manager"]
-        MockWorker["Mock Fallback Worker (Dev/Test)"]
+    subgraph Execution["Execution Tier (Worker Engine)"]
+        Worker["Worker Daemon (Concurrency Controlled)"]
+        TraceWorker["Tracing Worker Adapter"]
+        MockWorker["Mock Fallback Worker (Dev Mode)"]
     end
 
-    subgraph Sandboxes["Isolation Tier (Docker Engine)"]
-        SB_Java["Disposable Java Sandbox"]
-        SB_Py["Disposable Python Sandbox"]
-        SB_C["Disposable C Sandbox"]
-        SB_Cpp["Disposable C++ Sandbox"]
+    subgraph Sandboxes["Isolation Tier (Disposable Docker Containers)"]
+        SB_Java["Java Sandbox (JDI / Tracer Agent)"]
+        SB_Py["Python Sandbox (sys.settrace)"]
+        SB_C["C Sandbox (GDB/MI)"]
+        SB_Cpp["C++ Sandbox (GDB/MI)"]
     end
 
-    subgraph Observability["Telemetry Tier"]
-        Prom["Prometheus Engine"]
+    subgraph ExternalAI["External AI Provider (Optional / Decoupled)"]
+        OllamaLocal["Local Ollama (Offline / Free)"]
+        CloudLLM["Cloud LLM (Opt-in / API Key Required)"]
+    end
+
+    subgraph Telemetry["Observability"]
+        Prom["Prometheus Metrics"]
         Graf["Grafana Dashboards"]
     end
 
     UI -->|"POST /api/v1/submissions"| API
-    UI -->|"GET /api/v1/submissions/{id}"| API
-    WSClient <-->|"Real-time streaming"| WSGateway
+    UI -->|"POST /api/v1/submissions/trace"| API
+    UI -->|"GET /api/v1/exercises"| API
+    AIExplainer -.->|"POST /api/v1/ai/explain (Opt-in)"| AIService
+    AIService -.-> OllamaLocal
+    AIService -.-> CloudLLM
+
+    WSClient <-->|"Live stdout & Trace steps"| WSGateway
     API --> Val --> SubService
     SubService -->|"Persist (QUEUED)"| DB
-    SubService -->|"Publish SubmissionJob"| RMQ_EX
+    SubService -->|"Publish Submission"| RMQ_EX
     RMQ_EX --> RMQ_Q
-    RMQ_Q -.->|"Retry exhaustion"| RMQ_DLQ
+    RMQ_EX --> RMQ_TRACE_Q
+    RMQ_Q -.->|"Max Retries"| RMQ_DLQ
 
-    RMQ_Q -->|"Consume Job"| Worker
-    Worker -->|"Inspect & Launch"| Pool
-    Pool -->|"Spawns (Non-root, Read-only, no-net)"| SB_Java
-    Pool -->|"Spawns"| SB_Py
-    Pool -->|"Spawns"| SB_C
-    Pool -->|"Spawns"| SB_Cpp
-    Worker -.->|"Dev mode without Docker"| MockWorker
+    RMQ_Q --> Worker
+    RMQ_TRACE_Q --> TraceWorker
+    Worker --> SB_Java & SB_Py & SB_C & SB_Cpp
+    TraceWorker --> SB_Java & SB_Py & SB_C & SB_Cpp
+    Worker -.->|"Dev Mode without Docker"| MockWorker
 
-    Worker -->|"Update Status & Result"| DB
-    Worker -->|"Publish Result Event"| WSGateway
-    WSGateway -->|"Push chunks/status"| WSClient
+    Worker -->|"Persist Result"| DB
+    TraceWorker -->|"Persist Trace"| DB
+    Worker & TraceWorker -->|"Publish Result/Stream Event"| WSGateway
+    WSGateway -->|"Push chunks/traces"| WSClient
 
-    Worker -.->|"Export Latency/Queue Metrics"| Prom
-    API -.->|"Export API Metrics"| Prom
-    Prom --> Graf
+    Worker & API -.-> Prom --> Graf
+    TraceViewer <--> WSClient
+    DSACanvas <--> UI
 ```
 
 ---
 
-## 3. Component Breakdown
+## 3. Subsystem Breakdown & Interfaces
 
-### 3.1 Presentation Tier (Frontend)
-- **Framework:** React 19, TypeScript, Vite, Tailwind CSS.
-- **Editor:** Monaco Editor with syntax highlighting, indentation, error markers, and theme synchronization.
-- **Panels:** Language & runtime selector, Code editor, Standard Input panel, Diagnostic & Output console.
-- **Execution Telemetry Display:** Real-time badge indicators (`QUEUED`, `RUNNING`, `ACCEPTED`, `COMPILATION_ERROR`, `RUNTIME_ERROR`, `TIMEOUT`, `RESOURCE_LIMIT_EXCEEDED`, `INFRASTRUCTURE_ERROR`), wall-clock duration, memory estimate, submission ID, and past history.
+### 3.1 Presentation Tier
+- **Code Editor Panel:** Monaco Editor configured for Java, Python, C, and C++ with auto-formatting, bracket matching, syntax diagnostics, and breakpoint margin gutters.
+- **Standard Input/Output Panels:** Real-time stdout, stderr, compiler diagnostics, and execution telemetry (time, memory, exit code).
+- **DSA Algorithm Canvas:** Independent client-side visualization engine rendering animated algorithmic data structures (Arrays, Linked Lists, Trees, Graphs). Operates independently of arbitrary compiler tracing using deterministic step events.
+- **Step-by-Step Program Execution Stepper:** Interactive timeline bar allowing forward/backward stepping (`Step Next`, `Step Prev`, `Jump to End`) through verified execution traces. Highlights the active line in Monaco and displays local variable tables.
+- **AI Explainer Drawer:** Provides plain-language explanations of selected code or errors, suggestions for bug fixes, and asymptotic complexity analysis ($O(1)$, $O(n \log n)$, $O(n^2)$).
 
-### 3.2 Application Tier (Spring Boot API)
-- **Runtime:** Java 23 / Spring Boot 3.4+.
-- **Endpoints:**
-  - `GET /api/v1/languages` — returns available compilers, flags, and default code templates.
-  - `POST /api/v1/submissions` — validates size, creates `QUEUED` record, and dispatches to RabbitMQ.
-  - `GET /api/v1/submissions/{id}` — returns execution status and results.
-  - `GET /api/v1/history` — retrieves user submission history.
-  - `GET /api/v1/health` — Spring Boot Actuator health indicators.
-  - `WebSocket /ws/run/{id}` — STOMP over SockJS or pure WebSocket channel for live execution streaming.
+### 3.2 Program Execution Tracing vs. DSA Animation
 
-### 3.3 Messaging Tier (RabbitMQ)
-- **Exchange:** `cloudcompile.direct` (durable).
-- **Queues:**
-  - `cloudcompile.jobs`: Primary execution queue with dead-letter exchange configuration.
-  - `cloudcompile.jobs.dlq`: Dead-letter queue for infrastructure failures exceeding max delivery attempts (default: 3).
-- **Job Payload:**
+A critical architectural distinction is maintained between **arbitrary program execution tracing** and **DSA algorithm animations**:
+
+```
+                       ┌──────────────────────────────────────────────┐
+                       │           Visual Learning Engine             │
+                       └──────────────────────┬───────────────────────┘
+                                              │
+                      ┌───────────────────────┴───────────────────────┐
+                      ▼                                               ▼
+         ┌─────────────────────────┐                     ┌─────────────────────────┐
+         │  DSA Algorithm Canvas   │                     │ Program Execution Trace │
+         └────────────┬────────────┘                     └────────────┬────────────┘
+                      │                                               │
+           Declarative Step Events                         Low-Level Runtime Trace
+         (Pure Algorithmic Simulation)                   (Debugger / Agent Generated)
+                      │                                               │
+       - Sorting (Bar swaps/compares)                  - Java: JDI / javaagent
+       - Search (Pointer intervals)                    - Python: sys.settrace()
+       - Trees (Node traversals)                       - C/C++: GDB/MI Driver
+       - Zero worker tracing overhead                  - Captures stack frames & locals
+```
+
+#### A. DSA Algorithm Animations
+- **Nature:** Algorithmic, declarative, client-side or catalog-backed.
+- **Workflow:** The user selects or inputs an algorithm (e.g., Bubble Sort, Merge Sort, Binary Search). The algorithm runs an instrumentation model that emits high-level visualization events:
   ```json
   {
-    "submissionId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
-    "language": "python",
-    "version": "3.12",
-    "sourceCode": "print('Hello, World!')",
-    "stdin": "",
-    "limits": {
-      "timeoutSeconds": 5,
-      "memoryMb": 256,
-      "maxOutputBytes": 524288
-    },
-    "createdAt": "2026-10-28T12:35:00Z"
+    "step": 4,
+    "action": "COMPARE",
+    "indices": [2, 3],
+    "explanation": "Comparing elements arr[2]=15 and arr[3]=8"
   }
   ```
+- **Performance:** Instantaneous, zero execution-worker overhead, and suitable for classroom demonstrations.
 
-### 3.4 Execution Tier (Worker)
-- **Lifecycle Manager:** Consumes messages from RabbitMQ, sets submission status to `RUNNING`, sets up isolated sandbox, monitors process lifecycle, collects execution statistics, stores `ExecutionResult` in PostgreSQL, and notifies WebSocket clients.
-- **Error Discrimination:**
-  - *User program errors* (syntax errors, non-zero exit codes, runtime exceptions, standard timeouts): Recorded as terminal states (`COMPILATION_ERROR`, `RUNTIME_ERROR`, `TIMEOUT`), never retried in queue.
-  - *Infrastructure errors* (Docker daemon failure, container spawn OOM on host, node failure): Bounded retries with exponential backoff, eventually routed to DLQ.
+#### B. Arbitrary Program Execution Tracing
+- **Nature:** Runtime state inspection of user-written programs.
+- **Ground Truth Mechanism:** Plain compiler stdout cannot furnish variable values and call stacks. The sandbox executes the program under language-specific tracing adapters:
+  1. **Java:** Java Debug Interface (JDI) connector or lightweight JVM bytecode instrumentation agent (`-javaagent:tracer.jar`) capturing `MethodEntryEvent`, `StepEvent`, and local variable tables.
+  2. **Python:** Standard tracing hook (`sys.settrace()`) recording frame locals, line numbers, and return values on every line dispatch.
+  3. **C / C++:** Headless GDB in Machine Interface mode (`gdb --interpreter=mi3`) issuing `-exec-step` and `-stack-list-variables` in a non-interactive batch script, capped at a maximum step count.
+- **Tracing Limits & Circuit Breakers:**
+  - Maximum trace steps: **1,000 steps** (prevents infinite loop trace bloat).
+  - Maximum trace payload: **2 MB**.
+  - Variable value truncation: Strings/collections capped at 100 characters/elements.
 
-### 3.5 Isolation Tier (Disposable Docker Sandbox)
-- **Security Hardening Controls:**
-  - **User:** Non-root unprivileged user (`uid=10001:gid=10001`, `sandboxuser`).
-  - **Filesystem:** Read-only root filesystem (`--read-only`).
-  - **Temporary Directory:** Explicit restricted tmpfs mounted at `/workspace` with `noexec` option toggled during compilation/execution as required, size capped at 16MB (`--tmpfs /workspace:rw,noexec,nosuid,size=16m`).
-  - **Networking:** Network stack completely disabled (`--network none`).
-  - **Privilege Escalation:** Blocked (`--security-opt=no-new-privileges:true`).
-  - **Capabilities:** All Linux capabilities dropped (`--cap-drop=ALL`).
-  - **PID Limit:** Maximum 64 processes to prevent fork-bombs (`--pids-limit 64`).
-  - **Memory Limits:** Hard memory cap (`--memory 256m`, `--memory-swap 256m` where supported).
-  - **CPU Allocation:** Single core / quota allocation (`--cpus 1.0`).
-  - **Timeout:** Enforced externally via worker watchdog kill timer and internally via Linux `timeout` utility.
+### 3.3 Tracing Data Contract (JSON Schema)
+
+When execution tracing is requested, the worker emits structured trace packages:
+
+```json
+{
+  "submissionId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+  "language": "java",
+  "totalSteps": 12,
+  "steps": [
+    {
+      "stepIndex": 1,
+      "lineNumber": 8,
+      "callStack": ["Main.main(String[])"],
+      "variables": {
+        "sum": { "type": "int", "value": "0" },
+        "i": { "type": "int", "value": "1" }
+      },
+      "stdoutDelta": "",
+      "event": "STEP_OVER"
+    },
+    {
+      "stepIndex": 2,
+      "lineNumber": 9,
+      "callStack": ["Main.main(String[])"],
+      "variables": {
+        "sum": { "type": "int", "value": "1" },
+        "i": { "type": "int", "value": "2" }
+      },
+      "stdoutDelta": "",
+      "event": "VARIABLE_MODIFIED"
+    }
+  ],
+  "truncated": false
+}
+```
+
+### 3.4 Decoupled, Privacy-First AI Assistance
+
+The AI Code Explainer is designed with strict boundaries to ensure academic and architectural integrity:
+- **Decoupled Service Interface:**
+  ```java
+  public interface AiExplainerProvider {
+      CompletableFuture<AiExplanationResponse> explainCode(AiExplanationRequest request);
+      CompletableFuture<ComplexityAnalysisResponse> analyzeComplexity(AiExplanationRequest request);
+  }
+  ```
+- **Provider Implementations:**
+  1. **Mock / Rule-Based Analyzer (Default - Offline & Zero Cost):** Uses AST and pattern matching to provide deterministic explanations of common algorithms and compiler errors without network calls.
+  2. **Local LLM Adapter (Ollama):** Supports self-hosted open models (e.g., DeepSeek-Coder, Llama-3) running locally via HTTP API without cloud expense or data leakage.
+  3. **Cloud Provider Adapter (Opt-In Only):** Google Gemini API / OpenAI API, requiring explicit user activation and administrator-provided API credentials.
+- **Privacy Protections:**
+  - No user code is dispatched to external LLMs automatically.
+  - Personal identifiable information (user emails, submission IDs) is stripped before any AI invocation.
+  - Users can enable or disable AI integration via their profile settings.
 
 ---
 
-## 4. Database Schema (PostgreSQL)
+## 4. Database Schema (PostgreSQL with Learning Extensions)
 
 ```mermaid
 erDiagram
     USERS ||--o{ SUBMISSIONS : submits
     USERS ||--o{ SESSIONS : establishes
+    USERS ||--o{ SAVED_PROGRAMS : owns
     LANGUAGES ||--o{ SUBMISSIONS : configures
     SUBMISSIONS ||--|| EXECUTION_RESULTS : produces
+    SUBMISSIONS ||--o| EXECUTION_TRACES : produces
+    EXERCISES ||--o{ SUBMISSIONS : challenges
 
     USERS {
         uuid id PK
@@ -164,6 +245,7 @@ erDiagram
         string password_hash
         string display_name
         string role
+        boolean ai_opt_in
         timestamp created_at
     }
 
@@ -175,7 +257,7 @@ erDiagram
     }
 
     LANGUAGES {
-        string id PK "e.g. java, python, c, cpp"
+        string id PK "java, python, c, cpp"
         string display_name
         string version
         string docker_image
@@ -185,12 +267,38 @@ erDiagram
         boolean is_enabled
     }
 
+    SAVED_PROGRAMS {
+        uuid id PK
+        uuid user_id FK
+        string language_id FK
+        string title
+        text source_code
+        text standard_input
+        boolean is_public
+        timestamp updated_at
+    }
+
+    EXERCISES {
+        uuid id PK
+        string title
+        string category "DSA, BASICS, POINTERS, ARRAYS"
+        string difficulty "EASY, MEDIUM, HARD"
+        string language_id FK
+        text description
+        text starter_code
+        text solution_code
+        jsonb test_cases
+        string dsa_animation_type "SORTING, BINARY_SEARCH, TREE, GRAPH"
+    }
+
     SUBMISSIONS {
         uuid id PK
         uuid user_id FK "nullable for anonymous"
+        uuid exercise_id FK "nullable"
         string language_id FK
         text source_code
         text standard_input
+        boolean is_trace_requested
         string status "QUEUED, RUNNING, FINISHED, FAILED"
         timestamp created_at
     }
@@ -207,18 +315,29 @@ erDiagram
         bigint memory_used_bytes
         timestamp completed_at
     }
+
+    EXECUTION_TRACES {
+        uuid id PK
+        uuid submission_id FK, UK
+        int total_steps
+        boolean is_truncated
+        jsonb trace_payload
+        timestamp created_at
+    }
 ```
 
 ---
 
-## 5. Security Threat Matrix & Mitigations
+## 5. Security & Isolation Threat Matrix (Including Tracing & AI)
 
-| Threat Vector | Research Description | CloudCompile Defense Mechanism |
+| Threat Vector | Source & Scenario | CloudCompile Mitigation |
 |---|---|---|
-| **Host Filesystem Tampering** | Malicious submission attempts to read `/etc/passwd` or overwrite host binaries. | `--read-only` rootfs, unprivileged non-root user (UID 10001), isolated temporary volume only. |
-| **Network Egress / SSRF** | Code attempts to ping internal cloud metadata (e.g., `169.254.169.254`) or port-scan. | `--network none` disconnects container from all bridge and host interfaces. |
+| **Host Filesystem Tampering** | Submissions attempting to read `/etc/passwd` or overwrite binaries. | `--read-only` rootfs, unprivileged non-root user (UID 10001), isolated temporary volume only. |
+| **Network Egress / SSRF** | Code attempting to ping cloud metadata (`169.254.169.254`) or scan network. | `--network none` disconnects container from all bridge and host interfaces. |
 | **Denial of Service via Fork Bomb** | Malicious recursion generating infinite processes to exhaust OS PID table. | `--pids-limit 64` strictly limits process table allocation per container. |
 | **Memory Exhaustion (OOM)** | Program allocates gigabytes to crash the host worker node. | Hard memory ceiling (`--memory 256m`, `--memory-swap 256m`). Out-of-memory triggers container OOM-killer caught as `RESOURCE_LIMIT_EXCEEDED`. |
 | **CPU Starvation / Infinite Loop** | `while(true)` loops hogging execution threads. | Watchdog killer with maximum wall-clock timer (default: 10s) plus `--cpus 1.0` quota. |
-| **Massive Output Flooding** | Program prints gigabytes in an infinite loop to consume disk or network. | Worker stream reader truncates output stream at 512 KB, marks output as truncated, and kills execution. |
+| **Debugger Port Exposure (JDI/GDB)** | Tracing process binding network debug port on host or worker. | Tracing occurs strictly over local pipes / stdout inside the container; network is disabled (`--network none`). No external debug ports are exposed. |
+| **Trace Memory Explosion** | Tracing an infinite loop generating millions of step events. | Strict circuit-breaker capping traces at **1,000 steps** or **2 MB** payload size; auto-terminates with `TRUNCATED` flag. |
+| **Data Leakage via AI Egress** | User code or secrets forwarded to external LLMs without consent. | AI features are strictly opt-in, disabled by default, and provide local offline mock/Ollama alternatives. Credentials and emails are scrubbed before prompt generation. |
 | **Privilege Escalation** | Setuid binaries or exploit payloads attempting root escalation. | `--cap-drop=ALL` and `--security-opt=no-new-privileges:true`. |

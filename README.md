@@ -1,28 +1,30 @@
 # CloudCompile
 
-> **Online Compiler as a Cloud Service**  
+> **Online Compiler as a Cloud Service & Interactive Programming-Learning Platform**  
 > *Write Anywhere. Compile in the Cloud.*
 
-CloudCompile is a cloud-native, multi-language code compilation and execution platform built on the IEEE research paper:
+CloudCompile is a cloud-native, multi-language code compilation and sandboxed execution platform based on the IEEE research paper:
 
 > **"Online Compiler as a Cloud Service: A Cloud-Based Architecture for Multi-Language Code Compilation and Execution"**
 
-The project is structured as an academic research prototype demonstrating secure containerized sandboxing, asynchronous queue-decoupled job scheduling, WebSocket-based output streaming, and empirical performance evaluation.
+The project combines an academic research prototype demonstrating secure containerized sandboxing, asynchronous queue-decoupled job scheduling, WebSocket streaming, and empirical performance evaluation with an interactive visual programming-learning environment (step-by-step execution tracing, DSA algorithm animations, interactive debugging, and privacy-first AI explanation).
 
 ---
 
 ## 1. System Architecture
 
 ```
-Browser Client (React + Monaco Editor)
+Browser Client (React 19 + Monaco Editor + DSA Visualizer Canvas + Stepper)
       │
       ▼  (HTTP POST /api/v1/submissions - 202 Accepted)
-Spring Boot API Gateway (Validation & Quotas)
+Spring Boot API Gateway (Validation, Quotas & Learning Catalog)
       │
-      ▼  (Durable Message)
-RabbitMQ Job Queue (with Dead-Letter Queue)
+      ├──▶ (Optional / Opt-in) Privacy-Guarded AI Explainer Service
       │
-      ▼  (Pull / Concurrency-Controlled)
+      ▼  (Durable Messages)
+RabbitMQ Message Broker (Compile Queue, Trace Queue & Dead-Letter Queue)
+      │
+      ▼  (Pull / Concurrency-Controlled Worker Fleet)
 Execution Worker Engine
       │
       ├──▶ Disposable Docker Sandbox (Java, Python, C, C++)
@@ -31,9 +33,10 @@ Execution Worker Engine
       │       ├── Restricted Tmpfs Workspace (16MB)
       │       ├── Network Disabled (--network none)
       │       ├── Resource Limits (Memory 256MB, CPU 1.0, PIDs 64)
+      │       ├── Tracing Hooks (Java JDI / agent, Python sys.settrace, GDB/MI)
       │       └── Dropped Linux Capabilities
       │
-      ├──▶ PostgreSQL Persistence (Submissions & Execution Results)
+      ├──▶ PostgreSQL Persistence (Submissions, Results, Traces, Saved Programs)
       │
       └──▶ WebSocket Stream Channel (/ws/run/{id}) ──▶ Browser Client
 ```
@@ -72,13 +75,13 @@ Execution Worker Engine
 |---|---|---|
 | **Milestone 1** | Workspace Inspection & Architecture Design | ✅ **Completed** |
 | **Milestone 2** | Frontend Foundation (React + Monaco Editor + Mock Runner) | ✅ **Completed** |
-| **Milestone 3** | Spring Boot REST API & Request Validation | 📋 Planned |
+| **Milestone 3** | Spring Boot REST API, Validation & Learning Contracts | 📋 **Planned (Next)** |
 | **Milestone 4** | PostgreSQL Persistence & RabbitMQ Job Scheduler | 📋 Planned |
-| **Milestone 5** | Docker Sandbox Engine & Language Images | 📋 Planned |
-| **Milestone 6** | End-to-End WebSocket Output Streaming | 📋 Planned |
-| **Milestone 7** | Authentication, Authorization & User History | 📋 Planned |
-| **Milestone 8** | Sandbox Security Hardening & Exploit Verification | 📋 Planned |
-| **Milestone 9** | Research Evaluation & Latency/Concurrency Benchmarks | 📋 Planned |
+| **Milestone 5** | Docker Sandbox Engine & Language Tracing Agents | 📋 Planned |
+| **Milestone 6** | End-to-End WebSocket Output Streaming & Visual Learning (DSA Canvas) | 📋 Planned |
+| **Milestone 7** | Authentication, History, Saved Programs & Privacy Controls | 📋 Planned |
+| **Milestone 8** | Sandbox Security Hardening, Tracing Limits & Threat Verification | 📋 Planned |
+| **Milestone 9** | Research Evaluation & Tracing Latency Benchmarks | 📋 Planned |
 | **Milestone 10**| DevOps, Observability (Prometheus/Grafana) & Cloud Readiness | 📋 Planned |
 
 ---
