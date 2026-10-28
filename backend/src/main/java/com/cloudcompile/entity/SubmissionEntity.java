@@ -38,6 +38,10 @@ public class SubmissionEntity {
     @OneToOne(mappedBy = "submission", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private ExecutionResultEntity executionResult;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
+
     public SubmissionEntity() {}
 
     public SubmissionEntity(String id, Language language, String sourceCode, String stdin, boolean traceRequested) {
@@ -85,4 +89,7 @@ public class SubmissionEntity {
             executionResult.setSubmission(this);
         }
     }
+
+    public UserEntity getUser() { return user; }
+    public void setUser(UserEntity user) { this.user = user; }
 }

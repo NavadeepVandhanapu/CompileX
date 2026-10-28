@@ -13,6 +13,8 @@ import {
   HardDrive,
   Hash,
   Sparkles,
+  ShieldCheck,
+  Loader2,
 } from 'lucide-react'
 
 interface OutputConsoleProps {
@@ -21,6 +23,8 @@ interface OutputConsoleProps {
   stdoutLogs: string
   stderrLogs: string
   onClear: () => void
+  currentLanguage?: string
+  currentSourceCode?: string
 }
 
 export const OutputConsole: React.FC<OutputConsoleProps> = ({
@@ -28,9 +32,22 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
   stdoutLogs,
   stderrLogs,
   onClear,
+  currentLanguage = 'java',
+  currentSourceCode = '',
 }) => {
-  const [activeTab, setActiveTab] = useState<ConsoleTab>('output')
+  const [activeTab, setActiveTab] = useState<ConsoleTab | 'ai'>('output')
   const [isCopied, setIsCopied] = useState(false)
+
+  // AI Explainer State
+  const [allowExternalAi, setAllowExternalAi] = useState(false)
+  const [isAiLoading, setIsAiLoading] = useState(false)
+  const [aiResponse, setAiResponse] = useState<{
+    summary: string
+    complexityEstimate?: string
+    suggestedFixes?: string[]
+    providerName?: string
+  } | null>(null)
+  const [aiError, setAiError] = useState<string | null>(null)
 
   const compilerOutput = result?.compilerOutput || ''
   const displayStdout = stdoutLogs || result?.stdout || ''
@@ -52,11 +69,52 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
       case 'metrics':
         contentToCopy = JSON.stringify(metrics, null, 2)
         break
+      case 'ai':
+        contentToCopy = aiResponse ? JSON.stringify(aiResponse, null, 2) : ''
+        break
     }
     if (contentToCopy) {
       await navigator.clipboard.writeText(contentToCopy)
       setIsCopied(true)
       setTimeout(() => setIsCopied(false), 1800)
+    }
+  }
+
+  const handleFetchAiExplanation = async () => {
+    if (!currentSourceCode.trim()) {
+      setAiError('Editor has no code to analyze.')
+      return
+    }
+
+    setIsAiLoading(true)
+    setAiError(null)
+
+    try {
+      const res = await fetch('/api/v1/ai/explain', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          language: currentLanguage.toUpperCase(),
+          sourceCode: currentSourceCode,
+          compilerOutput: compilerOutput || displayStderr || undefined,
+          allowExternalAi: allowExternalAi,
+        }),
+      })
+
+      if (!res.ok) {
+        throw new Error(`AI explainer service returned status ${res.status}`)
+      }
+
+      const data = await res.json()
+      setAiResponse(data)
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setAiError(err.message)
+      } else {
+        setAiError('Failed to fetch explanation.')
+      }
+    } finally {
+      setIsAiLoading(false)
     }
   }
 
@@ -67,7 +125,7 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
         <div className="flex items-center gap-1 overflow-x-auto py-1">
           <button
             onClick={() => setActiveTab('output')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'output'
                 ? 'bg-slate-800 text-sky-400 border border-slate-700/80 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
@@ -82,7 +140,7 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
 
           <button
             onClick={() => setActiveTab('error')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'error'
                 ? 'bg-slate-800 text-orange-400 border border-slate-700/80 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
@@ -99,7 +157,7 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
 
           <button
             onClick={() => setActiveTab('compiler')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'compiler'
                 ? 'bg-slate-800 text-rose-400 border border-slate-700/80 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
@@ -116,7 +174,7 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
 
           <button
             onClick={() => setActiveTab('metrics')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'metrics'
                 ? 'bg-slate-800 text-cyan-400 border border-slate-700/80 shadow-sm'
                 : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
@@ -126,18 +184,17 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
             <span>Telemetry</span>
           </button>
 
-          {/* Extensible Future Feature Tab: Visualization / Explainer */}
+          {/* Privacy-First AI Code Explainer Tab */}
           <button
-            onClick={() => setActiveTab('visualization')}
-            className={`hidden xl:flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
-              activeTab === 'visualization'
-                ? 'bg-indigo-950/70 text-indigo-300 border border-indigo-700/60'
-                : 'text-slate-500 hover:text-indigo-400 hover:bg-slate-900/60'
+            onClick={() => setActiveTab('ai')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+              activeTab === 'ai'
+                ? 'bg-indigo-950/80 text-indigo-300 border border-indigo-700/60 shadow-sm'
+                : 'text-indigo-400/80 hover:text-indigo-300 hover:bg-indigo-950/30'
             }`}
-            title="Step-by-step execution visualization (Milestone extension)"
           >
-            <Sparkles className="w-3 h-3 text-indigo-400" />
-            <span>Visualization (Upcoming)</span>
+            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+            <span>AI Explainer</span>
           </button>
         </div>
 
@@ -145,7 +202,7 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
         <div className="flex items-center gap-1 py-1">
           <button
             onClick={handleCopy}
-            className="flex items-center gap-1 px-2 py-1 text-slate-400 hover:text-slate-200 rounded hover:bg-slate-800 transition-colors"
+            className="flex items-center gap-1 px-2 py-1 text-slate-400 hover:text-slate-200 rounded hover:bg-slate-800 transition-colors cursor-pointer"
             title="Copy current tab content"
             aria-label="Copy Output"
           >
@@ -164,7 +221,7 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
 
           <button
             onClick={onClear}
-            className="flex items-center gap-1 px-2 py-1 text-slate-400 hover:text-slate-200 rounded hover:bg-slate-800 transition-colors"
+            className="flex items-center gap-1 px-2 py-1 text-slate-400 hover:text-slate-200 rounded hover:bg-slate-800 transition-colors cursor-pointer"
             title="Clear console output"
             aria-label="Clear Console"
           >
@@ -262,7 +319,7 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
                   <span>Sandbox Engine</span>
                 </div>
                 <div className="text-xs font-semibold text-amber-300">
-                  {result?.isSimulation ? 'Mock (Simulated)' : 'Docker Container'}
+                  {result?.isSimulation ? 'Mock (Simulated)' : 'Spring Boot Sandbox'}
                 </div>
               </div>
             </div>
@@ -280,28 +337,103 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-500">Isolation Layer:</span>
-                  <span className="text-amber-400/90 font-medium">Stage A Mock Worker (Virtual Sandbox)</span>
+                  <span className="text-emerald-400/90 font-medium">
+                    {result.metrics?.sandboxed ? 'Enforced Linux Container' : 'Development Virtual Sandbox'}
+                  </span>
                 </div>
               </div>
             )}
           </div>
         )}
 
-        {activeTab === 'visualization' && (
-          <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 text-slate-300 space-y-3">
-            <div className="flex items-center gap-2 text-indigo-400 font-semibold text-sm">
-              <Sparkles className="w-4 h-4" />
-              <span>Step-by-Step Code Visualization & Explainer Roadmap</span>
+        {/* AI Explainer Panel */}
+        {activeTab === 'ai' && (
+          <div className="p-3 space-y-3 font-sans">
+            {/* Privacy Notice Banner */}
+            <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs space-y-2">
+              <div className="flex items-center gap-2 text-emerald-400 font-semibold">
+                <ShieldCheck className="w-4 h-4" />
+                <span>Privacy-First AI Architecture</span>
+              </div>
+              <p className="text-slate-400 text-[11px] leading-relaxed">
+                External AI providers are disabled by default. CloudCompile analyzes syntax, loops, and heuristics
+                locally without transmitting your code to third parties.
+              </p>
+
+              <label className="flex items-center gap-2 pt-1 text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={allowExternalAi}
+                  onChange={(e) => setAllowExternalAi(e.target.checked)}
+                  className="w-3.5 h-3.5 accent-indigo-500 rounded cursor-pointer"
+                />
+                <span className="text-[11px]">Allow sending code to configured external LLM provider</span>
+              </label>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              In future milestones following backend and container sandbox verification, CloudCompile will support:
-            </p>
-            <ul className="list-disc list-inside text-xs text-slate-400 space-y-1 pl-1">
-              <li>Interactive step-by-step AST execution stepping.</li>
-              <li>Data structure animations (arrays, linked lists, trees, graphs).</li>
-              <li>Integrated debug state inspections with variable watchlists.</li>
-              <li>AI-powered code explainers and algorithmic complexity analysis.</li>
-            </ul>
+
+            {/* Action Trigger */}
+            <button
+              onClick={handleFetchAiExplanation}
+              disabled={isAiLoading}
+              className="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+            >
+              {isAiLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Analyzing Code Structure...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4" />
+                  <span>Explain Code & Diagnostics</span>
+                </>
+              )}
+            </button>
+
+            {aiError && (
+              <div className="p-3 rounded-lg bg-red-950/60 border border-red-800 text-red-300 text-xs">
+                {aiError}
+              </div>
+            )}
+
+            {aiResponse && (
+              <div className="p-3 bg-slate-950 rounded-lg border border-slate-800 space-y-3 text-xs">
+                <div>
+                  <h4 className="text-[11px] font-bold uppercase tracking-wider text-indigo-400 mb-1">
+                    Summary
+                  </h4>
+                  <p className="text-slate-200 leading-relaxed font-sans">{aiResponse.summary}</p>
+                </div>
+
+                {aiResponse.complexityEstimate && (
+                  <div>
+                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-1">
+                      Estimated Complexity
+                    </h4>
+                    <span className="px-2 py-0.5 rounded bg-cyan-950/70 border border-cyan-800/80 text-cyan-300 font-mono text-[11px]">
+                      {aiResponse.complexityEstimate}
+                    </span>
+                  </div>
+                )}
+
+                {aiResponse.suggestedFixes && aiResponse.suggestedFixes.length > 0 && (
+                  <div>
+                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1">
+                      Suggestions & Optimization
+                    </h4>
+                    <ul className="list-disc list-inside space-y-1 text-slate-300 pl-1 font-sans">
+                      {aiResponse.suggestedFixes.map((fix, idx) => (
+                        <li key={idx}>{fix}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div className="pt-2 border-t border-slate-800/80 text-[10px] text-slate-500 font-mono">
+                  Engine: {aiResponse.providerName || 'Deterministic Pattern Analyzer'}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -316,9 +448,9 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
             Memory: <strong className="text-slate-300">{metrics ? `${(metrics.memoryUsedBytes / (1024 * 1024)).toFixed(1)}MB` : '0MB'}</strong>
           </span>
         </div>
-        <div className="flex items-center gap-1.5 text-amber-400/90">
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-          <span>Stage A: Mock Sandbox</span>
+        <div className="flex items-center gap-1.5 text-emerald-400/90">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          <span>Stage 6-8: CloudCompile Engine</span>
         </div>
       </div>
     </div>

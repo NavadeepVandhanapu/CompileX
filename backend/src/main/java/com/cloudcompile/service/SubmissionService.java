@@ -6,6 +6,7 @@ import com.cloudcompile.exception.QueuePublishingException;
 import com.cloudcompile.exception.SubmissionNotFoundException;
 import com.cloudcompile.model.SubmissionStatus;
 import com.cloudcompile.repository.SubmissionRepository;
+import com.cloudcompile.repository.UserRepository;
 import com.cloudcompile.scheduler.JobPayload;
 import com.cloudcompile.scheduler.JobPublisher;
 import org.slf4j.Logger;
@@ -35,9 +36,19 @@ public class SubmissionService {
     @Value("${cloudcompile.limits.max-output-bytes:524288}")
     private int maxOutputBytes;
 
-    public SubmissionService(SubmissionRepository submissionRepository, JobPublisher jobPublisher) {
+    private final UserRepository userRepository;
+
+    public SubmissionService(SubmissionRepository submissionRepository,
+                             JobPublisher jobPublisher,
+                             UserRepository userRepository) {
         this.submissionRepository = submissionRepository;
         this.jobPublisher = jobPublisher;
+        this.userRepository = userRepository;
+    }
+
+    @Transactional
+    public SubmissionEntity createSubmission(CreateSubmissionRequest request) {
+        return createSubmission(request, null);
     }
 
     /**
@@ -45,9 +56,9 @@ public class SubmissionService {
      * Transactional: If queue publishing fails, the transaction rolls back or records failure honestly.
      */
     @Transactional
-    public SubmissionEntity createSubmission(CreateSubmissionRequest request) {
+    public SubmissionEntity createSubmission(CreateSubmissionRequest request, String userId) {
         String id = UUID.randomUUID().toString();
-        log.info("Creating submission '{}' for language '{}'", id, request.language());
+        log.info("Creating submission '{}' for language '{}' (User: {})", id, request.language(), userId);
 
         SubmissionEntity entity = new SubmissionEntity(
                 id,
@@ -56,6 +67,10 @@ public class SubmissionService {
                 request.stdin(),
                 request.traceRequested() != null && request.traceRequested()
         );
+
+        if (userId != null) {
+            userRepository.findById(userId).ifPresent(entity::setUser);
+        }
 
         // 1. Save to database with QUEUED status
         SubmissionEntity savedEntity = submissionRepository.save(entity);

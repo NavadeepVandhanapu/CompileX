@@ -12,6 +12,14 @@ public record AiExplanationRequest(
         String sourceCode,
 
         String errorMessage,
-        String context
+        String context,
+        Boolean allowExternalAi
 ) {
+    public AiExplanationRequest(String language, String sourceCode, String errorMessage, String context) {
+        this(language, sourceCode, errorMessage, context, false);
+    }
+
+    public boolean isExternalAiAllowed() {
+        return Boolean.TRUE.equals(allowExternalAi);
+    }
 }

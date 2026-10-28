@@ -35,7 +35,8 @@ export interface SubmissionRequest {
   sourceCode: string
   stdin: string
   limits?: ResourceLimits
-  createdAt: string
+  createdAt?: string
+  traceRequested?: boolean
 }
 
 export interface ExecutionMetrics {
@@ -44,6 +45,36 @@ export interface ExecutionMetrics {
   exitCode: number
   cpuTimeMs?: number
   sandboxed: boolean
+}
+
+export interface VariableSnapshot {
+  name: string
+  value: string
+  type?: string
+}
+
+export interface StackFrame {
+  functionName: string
+  lineNumber: number
+  fileName?: string
+}
+
+export interface TraceStep {
+  stepNumber: number
+  lineNumber: number
+  event: string
+  functionName?: string
+  variables: VariableSnapshot[]
+  callStack?: StackFrame[]
+  output?: string
+}
+
+export interface ExecutionTrace {
+  submissionId: string
+  language: string
+  totalSteps: number
+  isTruncated: boolean
+  steps: TraceStep[]
 }
 
 export interface ExecutionResult {
@@ -56,6 +87,7 @@ export interface ExecutionResult {
   completedAt: string
   isSimulation: boolean
   message?: string
+  trace?: ExecutionTrace
 }
 
 export interface SubmissionHistoryItem {
@@ -72,4 +104,43 @@ export interface SubmissionHistoryItem {
   timestamp: string
 }
 
-export type ConsoleTab = 'output' | 'error' | 'compiler' | 'metrics' | 'visualization'
+export type ConsoleTab = 'output' | 'error' | 'compiler' | 'metrics' | 'visualization' | 'trace'
+
+// --- DSA Visualization Types ---
+export type DsaAlgorithmType = 'BUBBLE_SORT' | 'SELECTION_SORT' | 'INSERTION_SORT' | 'BINARY_SEARCH'
+
+export type DsaEventType = 'COMPARE' | 'SWAP' | 'VISIT' | 'FOUND' | 'NOT_FOUND' | 'SORTED' | 'RESET'
+
+export interface DsaStep {
+  stepNumber: number
+  array: number[]
+  eventType: DsaEventType
+  indices: number[]
+  description: string
+  searchRange?: [number, number]
+  target?: number
+  foundIndex?: number
+}
+
+// --- Auth & User Types ---
+export interface User {
+  id: string
+  username: string
+  email: string
+  createdAt?: string
+}
+
+export interface AuthResponse {
+  token: string
+  user: User
+}
+
+export interface SavedProgram {
+  id: string
+  title: string
+  description?: string
+  language: string
+  sourceCode: string
+  createdAt: string
+  updatedAt: string
+}

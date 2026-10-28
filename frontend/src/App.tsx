@@ -2,29 +2,45 @@ import { useState, useEffect, useCallback, useTransition } from 'react'
 import type {
   ExecutionResult,
   LanguageId,
+  SavedProgram,
   SubmissionHistoryItem,
   SubmissionRequest,
   SubmissionStatus,
+  User,
 } from './types'
 import { SUPPORTED_LANGUAGES } from './constants/languages'
 import { mockExecutionService } from './services/mockExecutionService'
+import { ApiExecutionService } from './services/apiExecutionService'
+import { AuthService } from './services/authService'
 import { Navbar } from './components/Header/Navbar'
+import type { ActiveStudioTab } from './components/Header/Navbar'
 import { ActionToolbar } from './components/Controls/ActionToolbar'
 import { CodeEditor } from './components/Editor/CodeEditor'
 import { StdinPanel } from './components/Panels/StdinPanel'
 import { OutputConsole } from './components/Panels/OutputConsole'
 import { HistoryDrawer } from './components/History/HistoryDrawer'
+import { DSACanvas } from './components/Visualizer/DSACanvas'
+import { TraceStepperPanel } from './components/Visualizer/TraceStepperPanel'
+import { AuthModal } from './components/Auth/AuthModal'
+import { SavedProgramsDrawer } from './components/SavedPrograms/SavedProgramsDrawer'
 
 export function App() {
   const [, startTransition] = useTransition()
+
+  // Navigation & View Mode
+  const [activeTab, setActiveTab] = useState<ActiveStudioTab>('editor')
+  const [useRealApi, setUseRealApi] = useState<boolean>(true)
+
+  // User & Auth State
+  const [currentUser, setCurrentUser] = useState<User | null>(() => AuthService.getCurrentUser())
+  const [isAuthOpen, setIsAuthOpen] = useState(false)
+  const [isSavedProgramsOpen, setIsSavedProgramsOpen] = useState(false)
+
   // Active Language & Code
   const [selectedLanguage, setSelectedLanguage] = useState<LanguageId>('java')
-  const [code, setCode] = useState<string>(
-    SUPPORTED_LANGUAGES.java.starterCode
-  )
-  const [stdin, setStdin] = useState<string>(
-    SUPPORTED_LANGUAGES.java.sampleStdin || ''
-  )
+  const [code, setCode] = useState<string>(SUPPORTED_LANGUAGES.java.starterCode)
+  const [stdin, setStdin] = useState<string>(SUPPORTED_LANGUAGES.java.sampleStdin || '')
+  const [isTraceRequested, setIsTraceRequested] = useState<boolean>(false)
 
   // Layout & Drawers
   const [isStdinOpen, setIsStdinOpen] = useState<boolean>(true)
@@ -46,7 +62,6 @@ export function App() {
     setSelectedLanguage(newLang)
     setCode(SUPPORTED_LANGUAGES[newLang].starterCode)
     setStdin(SUPPORTED_LANGUAGES[newLang].sampleStdin || '')
-    // Reset output when switching language
     setStatus(null)
     setExecutionResult(null)
     setStdoutLogs('')
@@ -69,7 +84,9 @@ export function App() {
   // Stop / Cancel Execution
   const handleStop = () => {
     if (currentSubmissionId) {
-      mockExecutionService.cancelSubmission(currentSubmissionId)
+      if (!useRealApi) {
+        mockExecutionService.cancelSubmission(currentSubmissionId)
+      }
       setIsRunning(false)
       setStatus('INFRASTRUCTURE_ERROR')
     }
@@ -79,19 +96,21 @@ export function App() {
   const handleRun = useCallback(async () => {
     if (isRunning) return
 
-    const submissionId = mockExecutionService.generateSubmissionId()
-    setCurrentSubmissionId(submissionId)
     setIsRunning(true)
     setStatus('QUEUED')
     setExecutionResult(null)
     setStdoutLogs('')
     setStderrLogs('')
 
+    const subId = mockExecutionService.generateSubmissionId()
+    setCurrentSubmissionId(subId)
+
     const request: SubmissionRequest = {
-      id: submissionId,
+      id: subId,
       language: selectedLanguage,
       sourceCode: code,
       stdin: stdin,
+      traceRequested: isTraceRequested,
       limits: {
         timeoutSeconds: 5,
         memoryMb: 256,
@@ -101,18 +120,27 @@ export function App() {
     }
 
     try {
-      const result = await mockExecutionService.executeSubmission(request, {
-        onStatusChange: (newStatus) => {
-          setStatus(newStatus)
-        },
-        onStdoutChunk: (chunk) => {
-          setStdoutLogs((prev) => prev + chunk)
-        },
-        onStderrChunk: (chunk) => {
-          setStderrLogs((prev) => prev + chunk)
-        },
-      })
+      let result: ExecutionResult
 
+      if (useRealApi) {
+        // Real Spring Boot REST API + RabbitMQ + WebSocket
+        result = await ApiExecutionService.execute(
+          request,
+          (newStatus) => setStatus(newStatus),
+          (chunk) => setStdoutLogs((prev) => prev + chunk)
+        )
+      } else {
+        // Fallback Client Simulation
+        const subId = mockExecutionService.generateSubmissionId()
+        request.id = subId
+        result = await mockExecutionService.executeSubmission(request, {
+          onStatusChange: (newStatus) => setStatus(newStatus),
+          onStdoutChunk: (chunk) => setStdoutLogs((prev) => prev + chunk),
+          onStderrChunk: (chunk) => setStderrLogs((prev) => prev + chunk),
+        })
+      }
+
+      setCurrentSubmissionId(result.submissionId)
       setExecutionResult(result)
       setStatus(result.status)
 
@@ -130,14 +158,20 @@ export function App() {
         executionTimeMs: result.metrics?.executionTimeMs,
         timestamp: new Date().toLocaleTimeString(),
       }
-      setHistory((prev) => [historyEntry, ...prev.slice(0, 19)]) // Retain up to 20 past runs
+      setHistory((prev) => [historyEntry, ...prev.slice(0, 19)])
+
+      // If a trace was requested and captured, switch or notify
+      if (result.trace) {
+        setActiveTab('trace')
+      }
     } catch (err: unknown) {
       console.error('Execution invocation error:', err)
       setStatus('INFRASTRUCTURE_ERROR')
+      setStderrLogs((prev) => prev + (err instanceof Error ? err.message : 'Unknown execution failure'))
     } finally {
       setIsRunning(false)
     }
-  }, [isRunning, selectedLanguage, code, stdin])
+  }, [isRunning, useRealApi, selectedLanguage, code, stdin, isTraceRequested])
 
   // Restore Submission from History
   const handleSelectHistorySubmission = (item: SubmissionHistoryItem) => {
@@ -152,7 +186,7 @@ export function App() {
       stderr: item.stderr,
       compilerOutput: item.compilerOutput,
       completedAt: item.timestamp,
-      isSimulation: true,
+      isSimulation: !useRealApi,
       metrics: item.executionTimeMs
         ? {
             executionTimeMs: item.executionTimeMs,
@@ -165,83 +199,143 @@ export function App() {
     setIsHistoryOpen(false)
   }
 
-  // Keyboard shortcut (Escape to close history drawer)
+  // Restore Saved Program
+  const handleLoadSavedProgram = (prog: SavedProgram) => {
+    const langKey = prog.language.toLowerCase() as LanguageId
+    if (SUPPORTED_LANGUAGES[langKey]) {
+      setSelectedLanguage(langKey)
+    }
+    setCode(prog.sourceCode)
+    setStatus(null)
+    setExecutionResult(null)
+    setStdoutLogs('')
+    setStderrLogs('')
+  }
+
+  // Keyboard shortcut (Escape to close modals)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isHistoryOpen) {
-        setIsHistoryOpen(false)
+      if (e.key === 'Escape') {
+        if (isHistoryOpen) setIsHistoryOpen(false)
+        if (isAuthOpen) setIsAuthOpen(false)
+        if (isSavedProgramsOpen) setIsSavedProgramsOpen(false)
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isHistoryOpen])
+  }, [isHistoryOpen, isAuthOpen, isSavedProgramsOpen])
 
   return (
     <div className="flex flex-col h-screen w-screen bg-slate-950 text-slate-100 overflow-hidden font-sans">
-      {/* 1. Global Header with Simulation Banner */}
+      {/* 1. Global Header with Navigation & Authentication */}
       <Navbar
         onToggleHistory={() => startTransition(() => setIsHistoryOpen((prev) => !prev))}
         historyCount={history.length}
         isHistoryOpen={isHistoryOpen}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        useRealApi={useRealApi}
+        onToggleApiMode={() => setUseRealApi((prev) => !prev)}
+        currentUser={currentUser}
+        onOpenAuth={() => setIsAuthOpen(true)}
+        onOpenSavedPrograms={() => setIsSavedProgramsOpen(true)}
+        onLogout={() => {
+          AuthService.logout()
+          setCurrentUser(null)
+        }}
       />
 
-      {/* 2. Action Controls Toolbar */}
-      <ActionToolbar
-        selectedLanguage={selectedLanguage}
-        onSelectLanguage={handleSelectLanguage}
-        onRun={handleRun}
-        onStop={handleStop}
-        onResetCode={handleResetCode}
-        onClearConsole={handleClearConsole}
-        onToggleStdin={() => setIsStdinOpen((prev) => !prev)}
-        isStdinOpen={isStdinOpen}
-        status={status}
-        isRunning={isRunning}
-      />
+      {/* 2. Action Controls Toolbar (only when in Code Studio or Trace mode) */}
+      {activeTab !== 'dsa' && (
+        <ActionToolbar
+          selectedLanguage={selectedLanguage}
+          onSelectLanguage={handleSelectLanguage}
+          onRun={handleRun}
+          onStop={handleStop}
+          onResetCode={handleResetCode}
+          onClearConsole={handleClearConsole}
+          onToggleStdin={() => setIsStdinOpen((prev) => !prev)}
+          isStdinOpen={isStdinOpen}
+          status={status}
+          isRunning={isRunning}
+          isTraceRequested={isTraceRequested}
+          onToggleTrace={() => setIsTraceRequested((prev) => !prev)}
+        />
+      )}
 
-      {/* 3. Main Workspace: Split Pane (Editor + Stdin vs Output Console) */}
+      {/* 3. Main Workspace Display depending on Active Studio Tab */}
       <main className="flex-1 flex flex-col md:flex-row overflow-hidden relative">
-        {/* Left Side: Code Editor & Optional Stdin Drawer */}
-        <section
-          className="flex-1 flex flex-col min-w-0 h-1/2 md:h-full overflow-hidden"
-          aria-label="Code Editor Panel"
-        >
-          <div className="flex-1 overflow-hidden relative">
-            <CodeEditor
-              code={code}
-              onChange={setCode}
-              languageConfig={SUPPORTED_LANGUAGES[selectedLanguage]}
-              onRunShortcut={handleRun}
-              readOnly={isRunning}
-            />
+        {activeTab === 'editor' && (
+          <>
+            {/* Left Side: Code Editor & Optional Stdin Drawer */}
+            <section
+              className="flex-1 flex flex-col min-w-0 h-1/2 md:h-full overflow-hidden"
+              aria-label="Code Editor Panel"
+            >
+              <div className="flex-1 overflow-hidden relative">
+                <CodeEditor
+                  code={code}
+                  onChange={setCode}
+                  languageConfig={SUPPORTED_LANGUAGES[selectedLanguage]}
+                  onRunShortcut={handleRun}
+                  readOnly={isRunning}
+                />
+              </div>
+
+              {/* Stdin Drawer */}
+              <StdinPanel
+                stdin={stdin}
+                onChange={setStdin}
+                onClear={() => setStdin('')}
+                onLoadSample={() =>
+                  setStdin(SUPPORTED_LANGUAGES[selectedLanguage].sampleStdin || '')
+                }
+                onClose={() => setIsStdinOpen(false)}
+                isOpen={isStdinOpen}
+              />
+            </section>
+
+            {/* Right Side: Output & Diagnostics Console */}
+            <section
+              className="w-full md:w-[45%] lg:w-[40%] xl:w-[38%] h-1/2 md:h-full flex flex-col overflow-hidden"
+              aria-label="Output & Diagnostics Panel"
+            >
+              <OutputConsole
+                result={executionResult}
+                status={status}
+                stdoutLogs={stdoutLogs}
+                stderrLogs={stderrLogs}
+                onClear={handleClearConsole}
+                currentLanguage={selectedLanguage}
+                currentSourceCode={code}
+              />
+            </section>
+          </>
+        )}
+
+        {/* DSA Visualizer Workspace */}
+        {activeTab === 'dsa' && (
+          <section className="flex-1 h-full p-4 overflow-hidden" aria-label="DSA Visualizer Panel">
+            <DSACanvas />
+          </section>
+        )}
+
+        {/* Execution Tracing Workspace */}
+        {activeTab === 'trace' && (
+          <div className="flex-1 flex flex-col md:flex-row h-full overflow-hidden">
+            <section className="flex-1 h-1/2 md:h-full overflow-hidden" aria-label="Code Editor Preview">
+              <CodeEditor
+                code={code}
+                onChange={setCode}
+                languageConfig={SUPPORTED_LANGUAGES[selectedLanguage]}
+                readOnly={true}
+              />
+            </section>
+            <section className="w-full md:w-[50%] h-1/2 md:h-full overflow-hidden p-3" aria-label="Trace Stepper Panel">
+              <TraceStepperPanel trace={executionResult?.trace} />
+            </section>
           </div>
-
-          {/* Stdin Drawer */}
-          <StdinPanel
-            stdin={stdin}
-            onChange={setStdin}
-            onClear={() => setStdin('')}
-            onLoadSample={() =>
-              setStdin(SUPPORTED_LANGUAGES[selectedLanguage].sampleStdin || '')
-            }
-            onClose={() => setIsStdinOpen(false)}
-            isOpen={isStdinOpen}
-          />
-        </section>
-
-        {/* Right Side: Output & Diagnostics Console */}
-        <section
-          className="w-full md:w-[45%] lg:w-[40%] xl:w-[38%] h-1/2 md:h-full flex flex-col overflow-hidden"
-          aria-label="Output & Diagnostics Panel"
-        >
-          <OutputConsole
-            result={executionResult}
-            status={status}
-            stdoutLogs={stdoutLogs}
-            stderrLogs={stderrLogs}
-            onClear={handleClearConsole}
-          />
-        </section>
+        )}
       </main>
 
       {/* 4. Sliding History Drawer */}
@@ -251,6 +345,22 @@ export function App() {
         history={history}
         onSelectSubmission={handleSelectHistorySubmission}
         onClearHistory={() => setHistory([])}
+      />
+
+      {/* 5. User Auth Modal */}
+      <AuthModal
+        isOpen={isAuthOpen}
+        onClose={() => setIsAuthOpen(false)}
+        onSuccess={(user) => setCurrentUser(user)}
+      />
+
+      {/* 6. Saved Programs Drawer */}
+      <SavedProgramsDrawer
+        isOpen={isSavedProgramsOpen}
+        onClose={() => setIsSavedProgramsOpen(false)}
+        currentLanguage={selectedLanguage}
+        currentSourceCode={code}
+        onLoadProgram={handleLoadSavedProgram}
       />
     </div>
   )

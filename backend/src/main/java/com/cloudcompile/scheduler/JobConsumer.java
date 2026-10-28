@@ -18,6 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
+import com.cloudcompile.websocket.ExecutionStreamEvent;
+import com.cloudcompile.websocket.ExecutionStreamService;
+
 @Component
 public class JobConsumer {
 
@@ -27,15 +30,18 @@ public class JobConsumer {
     private final ExecutionResultRepository executionResultRepository;
     private final SandboxEngine sandboxEngine;
     private final ObjectMapper objectMapper;
+    private final ExecutionStreamService executionStreamService;
 
     public JobConsumer(SubmissionRepository submissionRepository,
                        ExecutionResultRepository executionResultRepository,
                        SandboxEngine sandboxEngine,
-                       ObjectMapper objectMapper) {
+                       ObjectMapper objectMapper,
+                       ExecutionStreamService executionStreamService) {
         this.submissionRepository = submissionRepository;
         this.executionResultRepository = executionResultRepository;
         this.sandboxEngine = sandboxEngine;
         this.objectMapper = objectMapper;
+        this.executionStreamService = executionStreamService;
     }
 
     /**
@@ -66,6 +72,7 @@ public class JobConsumer {
         submission.setStatus(SubmissionStatus.RUNNING);
         submissionRepository.save(submission);
         log.info("Submission '{}' transitioned to RUNNING.", submission.getId());
+        executionStreamService.broadcastEvent(submission.getId(), ExecutionStreamEvent.statusChange(submission.getId(), SubmissionStatus.RUNNING));
 
         // Construct sandbox execution command
         ExecutionCommand command = new ExecutionCommand(
@@ -115,5 +122,17 @@ public class JobConsumer {
         submissionRepository.save(submission);
         log.info("Submission '{}' finished with status '{}' (Exit code: {}, Duration: {}ms)",
                 submission.getId(), output.status(), output.exitCode(), output.executionTimeMs());
+
+        // Broadcast final execution result over WebSocket
+        executionStreamService.broadcastEvent(
+                submission.getId(),
+                ExecutionStreamEvent.completed(
+                        submission.getId(),
+                        output.status(),
+                        output.stdout() != null && !output.stdout().isEmpty() ? output.stdout() : output.stderr(),
+                        output.executionTimeMs(),
+                        output.exitCode()
+                )
+        );
     }
 }

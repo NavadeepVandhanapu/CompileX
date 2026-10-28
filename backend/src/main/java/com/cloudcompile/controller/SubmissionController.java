@@ -3,10 +3,12 @@ package com.cloudcompile.controller;
 import com.cloudcompile.dto.CreateSubmissionRequest;
 import com.cloudcompile.dto.SubmissionResponse;
 import com.cloudcompile.entity.SubmissionEntity;
+import com.cloudcompile.security.UserPrincipal;
 import com.cloudcompile.service.SubmissionService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -26,8 +28,10 @@ public class SubmissionController {
      */
     @PostMapping
     public ResponseEntity<SubmissionResponse> createSubmission(
-            @Valid @RequestBody CreateSubmissionRequest request) {
-        SubmissionEntity submission = submissionService.createSubmission(request);
+            @Valid @RequestBody CreateSubmissionRequest request,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        String userId = principal != null ? principal.id() : null;
+        SubmissionEntity submission = submissionService.createSubmission(request, userId);
         return ResponseEntity.status(HttpStatus.ACCEPTED)
                 .body(SubmissionResponse.from(submission));
     }

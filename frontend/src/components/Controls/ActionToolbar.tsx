@@ -9,6 +9,7 @@ import {
   Terminal,
   ChevronDown,
   Trash2,
+  Sparkles,
 } from 'lucide-react'
 
 interface ActionToolbarProps {
@@ -22,6 +23,8 @@ interface ActionToolbarProps {
   isStdinOpen: boolean
   status: SubmissionStatus | null
   isRunning: boolean
+  isTraceRequested: boolean
+  onToggleTrace: () => void
 }
 
 export const ActionToolbar: React.FC<ActionToolbarProps> = ({
@@ -35,6 +38,8 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
   isStdinOpen,
   status,
   isRunning,
+  isTraceRequested,
+  onToggleTrace,
 }) => {
   const currentLang = SUPPORTED_LANGUAGES[selectedLanguage]
 
@@ -67,7 +72,7 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
           onClick={onResetCode}
           disabled={isRunning}
           title="Reset to starter boilerplate"
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/70 hover:bg-slate-800 border border-slate-700/70 transition-colors disabled:opacity-40"
+          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/70 hover:bg-slate-800 border border-slate-700/70 transition-colors disabled:opacity-40 cursor-pointer"
         >
           <RotateCcw className="w-3 h-3" />
           <span className="hidden sm:inline">Reset</span>
@@ -75,7 +80,7 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
 
         <button
           onClick={onToggleStdin}
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
             isStdinOpen
               ? 'bg-sky-500/15 border-sky-500/40 text-sky-300'
               : 'bg-slate-800/70 hover:bg-slate-800 border-slate-700/70 text-slate-300 hover:text-white'
@@ -85,6 +90,26 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
           <Terminal className="w-3.5 h-3.5" />
           <span>Stdin</span>
         </button>
+
+        {/* Tracing Checkbox Toggle */}
+        <label
+          className={`hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer select-none ${
+            isTraceRequested
+              ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300'
+              : 'bg-slate-800/60 border-slate-700/60 text-slate-400 hover:text-slate-200'
+          }`}
+          title="Record step-by-step variables and stack frame trace (Java & Python)"
+        >
+          <input
+            type="checkbox"
+            checked={isTraceRequested}
+            onChange={onToggleTrace}
+            disabled={isRunning}
+            className="w-3.5 h-3.5 accent-indigo-500 rounded cursor-pointer"
+          />
+          <Sparkles className="w-3 h-3 text-indigo-400" />
+          <span>Capture Trace</span>
+        </label>
       </div>
 
       {/* Center: Live Status Badge */}
@@ -98,7 +123,7 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
         <button
           onClick={onClearConsole}
           title="Clear console output"
-          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-colors"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-colors cursor-pointer"
           aria-label="Clear Console"
         >
           <Trash2 className="w-3.5 h-3.5" />
