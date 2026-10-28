@@ -11,8 +11,8 @@
 |---|---|---|---|---|---|
 | **REQ-01** | Multi-Language Web Code Editor | `frontend/src/components/Editor/CodeEditor.tsx`, `ActionToolbar.tsx` | Milestone 2 | Component unit tests, syntax highlighting, keyboard shortcut (Ctrl+Enter) | ✅ Completed |
 | **REQ-02** | Standard Input / Output Terminal Panels | `frontend/src/components/Panels/OutputConsole.tsx`, `StdinPanel.tsx` | Milestone 2 | Input capture test, diagnostic formatting test, clear/copy actions, Vitest suite | ✅ Completed |
-| **REQ-03** | REST API Gateway & Request Validation | `backend/src/main/java/com/cloudcompile/api/SubmissionController.java` | Milestone 3 | JUnit 5 + MockMvc validation tests (payload size, language enum, null checks) | 📋 Planned |
-| **REQ-04** | Language Catalog & Capabilities Metadata | `backend/src/main/java/com/cloudcompile/api/LanguageController.java` | Milestone 3 | GET `/api/v1/languages` JSON schema validation | 📋 Planned |
+| **REQ-03** | REST API Gateway & Request Validation | `backend/src/main/java/com/cloudcompile/controller/SubmissionController.java` | Milestone 3 | JUnit 5 + MockMvc validation tests (payload size, language enum, null checks) | ✅ Completed |
+| **REQ-04** | Language Catalog & Capabilities Metadata | `backend/src/main/java/com/cloudcompile/controller/LanguageController.java` | Milestone 3 | GET `/api/v1/languages` JSON schema validation | ✅ Completed |
 | **REQ-05** | Persistent Submission & Result Store | `backend/src/main/java/com/cloudcompile/entity/`, PostgreSQL JPA repositories | Milestone 4 | Spring Data JPA integration tests, Flyway migration tests | 📋 Planned |
 | **REQ-06** | Asynchronous Queue-Decoupled Scheduler | `backend/src/main/java/com/cloudcompile/scheduler/RabbitJobPublisher.java` | Milestone 4 | Testcontainers RabbitMQ publisher/consumer integration tests | 📋 Planned |
 | **REQ-07** | Dead-Letter Queue & Retry Discrimination | RabbitMQ DLQ setup + `ExecutionWorker` error discriminator | Milestone 4 | Fault injection test: verify user syntax error not retried; infra error retried | 📋 Planned |

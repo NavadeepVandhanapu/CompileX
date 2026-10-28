@@ -75,7 +75,7 @@ Execution Worker Engine
 |---|---|---|
 | **Milestone 1** | Workspace Inspection & Architecture Design | ✅ **Completed** |
 | **Milestone 2** | Frontend Foundation (React + Monaco Editor + Mock Runner) | ✅ **Completed** |
-| **Milestone 3** | Spring Boot REST API, Validation & Learning Contracts | 📋 **Planned (Next)** |
+| **Milestone 3** | Spring Boot REST API, Validation & Learning Contracts | ✅ **Completed** |
 | **Milestone 4** | PostgreSQL Persistence & RabbitMQ Job Scheduler | 📋 Planned |
 | **Milestone 5** | Docker Sandbox Engine & Language Tracing Agents | 📋 Planned |
 | **Milestone 6** | End-to-End WebSocket Output Streaming & Visual Learning (DSA Canvas) | 📋 Planned |
