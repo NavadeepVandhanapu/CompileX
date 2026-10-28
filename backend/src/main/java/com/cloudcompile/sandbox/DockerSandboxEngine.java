@@ -168,6 +168,7 @@ public class DockerSandboxEngine implements SandboxEngine {
         cmd.add("docker");
         cmd.add("run");
         cmd.add("--rm"); // Clean up container filesystem immediately on exit
+        cmd.add("-i");   // Keep STDIN open so the container receives piped standard input
 
         // 1. Network isolation (no outbound or lateral network access)
         cmd.add("--network");

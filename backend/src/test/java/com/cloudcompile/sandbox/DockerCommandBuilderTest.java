@@ -44,6 +44,7 @@ class DockerCommandBuilderTest {
         assertThat(dockerCmd.get(0)).isEqualTo("docker");
         assertThat(dockerCmd.get(1)).isEqualTo("run");
         assertThat(dockerCmd).contains("--rm");
+        assertThat(dockerCmd).contains("-i");
 
         // 1. Network isolation (Requirement 4)
         assertThat(dockerCmd).containsSubsequence("--network", "none");
