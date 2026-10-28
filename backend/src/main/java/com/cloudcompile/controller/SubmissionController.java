@@ -2,7 +2,7 @@ package com.cloudcompile.controller;
 
 import com.cloudcompile.dto.CreateSubmissionRequest;
 import com.cloudcompile.dto.SubmissionResponse;
-import com.cloudcompile.model.Submission;
+import com.cloudcompile.entity.SubmissionEntity;
 import com.cloudcompile.service.SubmissionService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -27,7 +27,7 @@ public class SubmissionController {
     @PostMapping
     public ResponseEntity<SubmissionResponse> createSubmission(
             @Valid @RequestBody CreateSubmissionRequest request) {
-        Submission submission = submissionService.createSubmission(request);
+        SubmissionEntity submission = submissionService.createSubmission(request);
         return ResponseEntity.status(HttpStatus.ACCEPTED)
                 .body(SubmissionResponse.from(submission));
     }
@@ -37,7 +37,7 @@ public class SubmissionController {
      */
     @GetMapping("/{id}")
     public ResponseEntity<SubmissionResponse> getSubmission(@PathVariable String id) {
-        Submission submission = submissionService.getSubmissionById(id);
+        SubmissionEntity submission = submissionService.getSubmissionById(id);
         return ResponseEntity.ok(SubmissionResponse.from(submission));
     }
 }

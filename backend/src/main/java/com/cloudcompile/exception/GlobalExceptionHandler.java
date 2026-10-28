@@ -63,6 +63,18 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
+    @ExceptionHandler(QueuePublishingException.class)
+    public ResponseEntity<ErrorResponse> handleQueuePublishingException(
+            QueuePublishingException ex, HttpServletRequest request) {
+        ErrorResponse response = new ErrorResponse(
+                HttpStatus.SERVICE_UNAVAILABLE.value(),
+                "Message Queue Unavailable",
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(response);
+    }
+
     @ExceptionHandler(SubmissionNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleSubmissionNotFoundException(
             SubmissionNotFoundException ex, HttpServletRequest request) {

@@ -76,7 +76,7 @@ Execution Worker Engine
 | **Milestone 1** | Workspace Inspection & Architecture Design | ✅ **Completed** |
 | **Milestone 2** | Frontend Foundation (React + Monaco Editor + Mock Runner) | ✅ **Completed** |
 | **Milestone 3** | Spring Boot REST API, Validation & Learning Contracts | ✅ **Completed** |
-| **Milestone 4** | PostgreSQL Persistence & RabbitMQ Job Scheduler | 📋 Planned |
+| **Milestone 4** | PostgreSQL Persistence & RabbitMQ Job Scheduler | ✅ **Completed** |
 | **Milestone 5** | Docker Sandbox Engine & Language Tracing Agents | 📋 Planned |
 | **Milestone 6** | End-to-End WebSocket Output Streaming & Visual Learning (DSA Canvas) | 📋 Planned |
 | **Milestone 7** | Authentication, History, Saved Programs & Privacy Controls | 📋 Planned |
@@ -86,7 +86,35 @@ Execution Worker Engine
 
 ---
 
-## 5. Documentation Links
+## 5. Infrastructure Prerequisites & Local Execution (Milestone 4)
+
+### Checking Prerequisites
+- Ensure Docker Engine / Docker Desktop is installed:
+  ```bash
+  docker compose version
+  ```
+
+### Starting Infrastructure Services
+Start PostgreSQL 16 and RabbitMQ 3.13:
+```bash
+docker compose -f infrastructure/docker-compose.yml up -d
+```
+- **PostgreSQL:** `localhost:5432` (Database: `cloudcompile`, User: `cloudcompile_user`, Password: `cloudcompile_password`)
+- **RabbitMQ Broker:** `localhost:5672`
+- **RabbitMQ Management Dashboard:** `http://localhost:15672` (User: `guest`, Password: `guest`)
+
+### Stopping Infrastructure Services
+```bash
+docker compose -f infrastructure/docker-compose.yml down
+```
+
+> **Note on Testing & Low-Resource Environments:**  
+> The backend automated test suite (`mvnw.cmd test`) does **not** require Docker or active infrastructure daemons. Tests use H2 in PostgreSQL compatibility mode with Flyway schema migrations and Spring AMQP test doubles.
+
+
+---
+
+## 6. Documentation Links
 
 - [System Architecture Specification](docs/ARCHITECTURE.md)
 - [Research Traceability Matrix](docs/RESEARCH_TRACEABILITY.md)
@@ -94,6 +122,6 @@ Execution Worker Engine
 
 ---
 
-## 6. License & Academic Attribution
+## 7. License & Academic Attribution
 
 This prototype is developed for educational and research evaluation purposes based on published IEEE architectures for cloud-hosted online compilation services.

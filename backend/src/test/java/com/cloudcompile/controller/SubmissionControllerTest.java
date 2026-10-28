@@ -18,6 +18,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import com.cloudcompile.repository.SubmissionRepository;
+import com.cloudcompile.scheduler.JobPublisher;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 class SubmissionControllerTest {
@@ -31,9 +35,15 @@ class SubmissionControllerTest {
     @Autowired
     private SubmissionService submissionService;
 
+    @Autowired
+    private SubmissionRepository submissionRepository;
+
+    @MockitoBean
+    private JobPublisher jobPublisher;
+
     @BeforeEach
     void setUp() {
-        submissionService.clearStore();
+        submissionRepository.deleteAll();
     }
 
     @Test

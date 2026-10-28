@@ -1,24 +1,59 @@
 package com.cloudcompile.service;
 
 import com.cloudcompile.dto.LanguageDto;
+import com.cloudcompile.entity.LanguageEntity;
 import com.cloudcompile.model.Language;
+import com.cloudcompile.repository.LanguageRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class LanguageService {
 
+    private final LanguageRepository languageRepository;
+
+    public LanguageService(LanguageRepository languageRepository) {
+        this.languageRepository = languageRepository;
+    }
+
     public List<LanguageDto> getSupportedLanguages() {
+        List<LanguageEntity> entities = languageRepository.findByEnabledTrue();
+        if (!entities.isEmpty()) {
+            return entities.stream().map(this::fromEntity).toList();
+        }
+
+        // Fallback to enum values
         return Arrays.stream(Language.values())
                 .map(this::toDto)
                 .toList();
     }
 
     public LanguageDto getLanguageById(String id) {
+        Optional<LanguageEntity> entityOpt = languageRepository.findById(id.toLowerCase());
+        if (entityOpt.isPresent()) {
+            return fromEntity(entityOpt.get());
+        }
+
         Language language = Language.fromString(id);
         return toDto(language);
+    }
+
+    private LanguageDto fromEntity(LanguageEntity e) {
+        return new LanguageDto(
+                e.getId(),
+                e.getDisplayName(),
+                e.getVersion(),
+                e.getCompiler(),
+                e.getCompileCmd(),
+                e.getRunCmd(),
+                e.getFileName(),
+                e.getDefaultCode(),
+                e.getSampleStdin(),
+                e.isEnabled()
+        );
     }
 
     private LanguageDto toDto(Language lang) {
