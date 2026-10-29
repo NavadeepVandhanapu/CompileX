@@ -26,6 +26,7 @@ interface NavbarProps {
   onOpenAuth: () => void
   onOpenSavedPrograms: () => void
   onLogout: () => void
+  onNavigate?: (path: string) => void
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -40,22 +41,29 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenAuth,
   onOpenSavedPrograms,
   onLogout,
+  onNavigate,
 }) => {
   return (
     <header className="h-12 bg-[#0c1017] border-b border-slate-800/80 text-slate-200 px-3.5 flex items-center justify-between gap-3 select-none shrink-0 z-30">
       {/* Brand Identity */}
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="w-7 h-7 rounded-md bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-xs border border-indigo-400/30 shrink-0">
-          <Terminal className="w-4 h-4 text-white" />
-        </div>
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-sm font-semibold tracking-tight text-white flex items-center gap-1.5 whitespace-nowrap">
-            CloudCompile
-          </span>
-          <span className="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 border border-slate-700/60 hidden sm:inline-block">
-            IEEE Cloud
-          </span>
-        </div>
+        <button
+          onClick={() => onNavigate?.('/')}
+          className="flex items-center gap-2.5 hover:opacity-90 transition-opacity cursor-pointer text-left"
+          title="Back to Landing Page"
+        >
+          <div className="w-7 h-7 rounded-md bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-xs border border-indigo-400/30 shrink-0">
+            <Terminal className="w-4 h-4 text-white" />
+          </div>
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-sm font-semibold tracking-tight text-white flex items-center gap-1.5 whitespace-nowrap">
+              CloudCompile
+            </span>
+            <span className="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 border border-slate-700/60 hidden sm:inline-block">
+              IEEE Cloud
+            </span>
+          </div>
+        </button>
       </div>
 
       {/* Center Navigation Tabs: Code Studio | DSA Visualizer | Trace Stepper */}
@@ -173,7 +181,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         ) : (
           <button
-            onClick={onOpenAuth}
+            onClick={() => {
+              if (onNavigate) {
+                onNavigate('/login')
+              } else {
+                onOpenAuth()
+              }
+            }}
             className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-all cursor-pointer"
           >
             <UserIcon className="w-3.5 h-3.5" />

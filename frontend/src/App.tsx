@@ -24,9 +24,21 @@ import { TraceStepperPanel } from './components/Visualizer/TraceStepperPanel'
 import { AuthModal } from './components/Auth/AuthModal'
 import { SavedProgramsDrawer } from './components/SavedPrograms/SavedProgramsDrawer'
 import { StatusBar } from './components/Status/StatusBar'
+import { LandingPage } from './components/Landing/LandingPage'
+import { LoginPage } from './components/Auth/LoginPage'
+import { SignupPage } from './components/Auth/SignupPage'
 
 export function App() {
   const [, startTransition] = useTransition()
+
+  // Routing State: '/' | '/login' | '/signup' | '/ide'
+  const [currentPath, setCurrentPath] = useState<string>(() => {
+    const path = window.location.pathname.toLowerCase()
+    if (path === '/login' || path === '/signup' || path === '/ide') {
+      return path
+    }
+    return '/'
+  })
 
   // Navigation & View Mode
   const [activeTab, setActiveTab] = useState<ActiveStudioTab>('editor')
@@ -40,6 +52,65 @@ export function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(() => AuthService.getCurrentUser())
   const [isAuthOpen, setIsAuthOpen] = useState(false)
   const [isSavedProgramsOpen, setIsSavedProgramsOpen] = useState(false)
+
+  // Session verification on mount
+  useEffect(() => {
+    AuthService.fetchMe().then((user) => {
+      if (user) {
+        setCurrentUser(user)
+      }
+    })
+  }, [])
+
+  // Browser History popstate listener
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname.toLowerCase()
+      if (path === '/login' || path === '/signup' || path === '/ide') {
+        setCurrentPath(path)
+      } else {
+        setCurrentPath('/')
+      }
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  // Navigation handler
+  const navigate = useCallback(
+    (path: string) => {
+      let targetTab: ActiveStudioTab | null = null
+      let normalizedPath = path
+
+      if (path.includes('dsa')) {
+        targetTab = 'dsa'
+        normalizedPath = '/ide'
+      } else if (path.includes('trace')) {
+        targetTab = 'trace'
+        normalizedPath = '/ide'
+      } else if (path === '/ide') {
+        targetTab = 'editor'
+      }
+
+      if (targetTab) {
+        setActiveTab(targetTab)
+      }
+
+      if (window.location.pathname !== normalizedPath) {
+        window.history.pushState({}, '', normalizedPath)
+      }
+      startTransition(() => {
+        setCurrentPath(normalizedPath)
+      })
+    },
+    [startTransition]
+  )
+
+  const handleLogout = useCallback(() => {
+    AuthService.logout()
+    setCurrentUser(null)
+    navigate('/')
+  }, [navigate])
 
   // Active Language & Code
   const [selectedLanguage, setSelectedLanguage] = useState<LanguageId>('java')
@@ -256,6 +327,39 @@ export function App() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isHistoryOpen, isAuthOpen, isSavedProgramsOpen])
 
+  // Route-based rendering for Landing, Login, and Signup
+  if (currentPath === '/') {
+    return (
+      <LandingPage
+        user={currentUser}
+        onNavigate={navigate}
+        onLogout={handleLogout}
+      />
+    )
+  }
+
+  if (currentPath === '/login') {
+    return (
+      <LoginPage
+        onSuccess={(user) => {
+          setCurrentUser(user)
+        }}
+        onNavigate={navigate}
+      />
+    )
+  }
+
+  if (currentPath === '/signup') {
+    return (
+      <SignupPage
+        onSuccess={(user) => {
+          setCurrentUser(user)
+        }}
+        onNavigate={navigate}
+      />
+    )
+  }
+
   return (
     <div className="flex flex-col h-screen w-screen bg-[#0a0d14] text-slate-100 overflow-hidden font-sans select-none">
       {/* 1. Global Header with Navigation & Authentication */}
@@ -268,12 +372,10 @@ export function App() {
         useRealApi={useRealApi}
         onToggleApiMode={() => setUseRealApi((prev) => !prev)}
         currentUser={currentUser}
-        onOpenAuth={() => setIsAuthOpen(true)}
+        onOpenAuth={() => navigate('/login')}
         onOpenSavedPrograms={() => setIsSavedProgramsOpen(true)}
-        onLogout={() => {
-          AuthService.logout()
-          setCurrentUser(null)
-        }}
+        onLogout={handleLogout}
+        onNavigate={navigate}
       />
 
       {/* 2. Action Controls Toolbar (only when in Code Studio or Trace mode) */}

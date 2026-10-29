@@ -70,6 +70,7 @@ public class AuthService {
         }
 
         UserEntity user = userRepository.findByUsername(username)
+                .or(() -> userRepository.findByEmail(username))
                 .orElse(null);
 
         if (user == null || !passwordEncoder.matches(request.password(), user.getPasswordHash())) {
