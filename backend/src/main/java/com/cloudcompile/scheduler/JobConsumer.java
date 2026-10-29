@@ -48,7 +48,7 @@ public class JobConsumer {
      * Consumes jobs from RabbitMQ with strict idempotency protection against duplicate delivery
      * and delegates to the isolated Docker sandbox engine.
      */
-    @RabbitListener(queues = RabbitMqConfig.COMPILATION_QUEUE)
+    @RabbitListener(queues = {RabbitMqConfig.COMPILATION_QUEUE, RabbitMqConfig.TRACING_QUEUE})
     @Transactional
     public void processJob(JobPayload payload) {
         log.info("Received job for submission ID '{}' (Language: {})", payload.submissionId(), payload.language());
