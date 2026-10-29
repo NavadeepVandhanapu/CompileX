@@ -49,35 +49,35 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-      <div className="relative w-full max-w-md bg-slate-900 border border-slate-800 rounded-xl shadow-2xl p-6 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
+      <div className="relative w-full max-w-md bg-[#0c1017] border border-slate-800 rounded-xl shadow-2xl p-6 overflow-hidden">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-200 p-1 rounded-md hover:bg-slate-800"
+          className="absolute top-4 right-4 text-slate-400 hover:text-slate-200 p-1.5 rounded-md hover:bg-slate-800/60 transition-colors cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
         {/* Modal Title & Tab Switch */}
-        <div className="mb-6">
-          <h2 className="text-xl font-bold text-slate-100 mb-2">
+        <div className="mb-5">
+          <h2 className="text-lg font-semibold text-slate-100 mb-1.5">
             {isRegister ? 'Create Your Account' : 'Welcome to CloudCompile'}
           </h2>
-          <p className="text-xs text-slate-400 mb-4">
+          <p className="text-xs text-slate-400 mb-4 leading-relaxed">
             {isRegister
               ? 'Register to save code snippets, view execution history, and sync across sessions.'
               : 'Sign in to access your saved programs and execution history.'}
           </p>
 
-          <div className="flex border-b border-slate-800">
+          <div className="flex border-b border-slate-800/80">
             <button
               type="button"
               onClick={() => {
                 setIsRegister(false)
                 setError(null)
               }}
-              className={`pb-2 text-xs font-medium px-4 border-b-2 transition-colors ${
+              className={`pb-2 text-xs font-semibold px-4 border-b-2 transition-colors cursor-pointer ${
                 !isRegister
                   ? 'border-indigo-500 text-indigo-400'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -91,7 +91,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
                 setIsRegister(true)
                 setError(null)
               }}
-              className={`pb-2 text-xs font-medium px-4 border-b-2 transition-colors ${
+              className={`pb-2 text-xs font-semibold px-4 border-b-2 transition-colors cursor-pointer ${
                 isRegister
                   ? 'border-indigo-500 text-indigo-400'
                   : 'border-transparent text-slate-400 hover:text-slate-200'
@@ -104,14 +104,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
 
         {/* Error Alert */}
         {error && (
-          <div className="flex items-start gap-2 bg-red-950/60 border border-red-800 text-red-300 text-xs p-3 rounded-md mb-4">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
+          <div className="flex items-start gap-2 bg-rose-950/40 border border-rose-800/80 text-rose-300 text-xs p-3 rounded-lg mb-4">
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
           <div>
             <label className="block text-slate-300 font-medium mb-1">Username</label>
             <div className="relative">
@@ -122,7 +122,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="developer123"
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500"
+                className="w-full bg-[#10141e] border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500 font-sans"
               />
             </div>
           </div>
@@ -138,7 +138,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="dev@cloudcompile.com"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-[#10141e] border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500 font-sans"
                 />
               </div>
             </div>
@@ -155,7 +155,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500"
+                className="w-full bg-[#10141e] border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500 font-sans"
               />
             </div>
           </div>
@@ -163,7 +163,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full mt-2 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-600/50 text-white font-medium rounded-lg flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20 transition-all cursor-pointer"
+            className="w-full mt-2 py-2 px-4 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 disabled:bg-indigo-600/50 text-white font-semibold rounded-lg flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
           >
             {isLoading ? (
               <>

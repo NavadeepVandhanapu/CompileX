@@ -93,27 +93,27 @@ export const SavedProgramsDrawer: React.FC<SavedProgramsDrawerProps> = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-md bg-slate-900 border-l border-slate-800 shadow-2xl flex flex-col h-full">
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs">
+      <div className="relative w-full max-w-md bg-[#0c1017] border-l border-slate-800/80 shadow-2xl flex flex-col h-full">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-slate-800">
+        <div className="flex items-center justify-between p-4 border-b border-slate-800/80 bg-[#0e131d]">
           <div className="flex items-center gap-2">
-            <Bookmark className="w-5 h-5 text-indigo-400" />
+            <Bookmark className="w-4 h-4 text-indigo-400" />
             <h2 className="text-sm font-semibold text-slate-100">Saved Programs</h2>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded text-slate-400 hover:text-slate-200 hover:bg-slate-800"
+            className="p-1.5 rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#0a0d14]">
           {error && (
-            <div className="flex items-start gap-2 bg-red-950/60 border border-red-800 text-red-300 text-xs p-3 rounded-md">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
+            <div className="flex items-start gap-2 bg-rose-950/40 border border-rose-800/80 text-rose-300 text-xs p-3 rounded-lg">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
@@ -122,13 +122,13 @@ export const SavedProgramsDrawer: React.FC<SavedProgramsDrawerProps> = ({
           {!showSaveForm ? (
             <button
               onClick={() => setShowSaveForm(true)}
-              className="w-full py-2 px-3 border border-dashed border-indigo-500/50 hover:border-indigo-400 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 text-xs font-medium rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="w-full py-2 px-3 border border-dashed border-indigo-500/40 hover:border-indigo-400/80 bg-indigo-500/10 hover:bg-indigo-500/15 text-indigo-300 text-xs font-medium rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Save Current Code Snippet
             </button>
           ) : (
-            <form onSubmit={handleSaveCurrent} className="p-3 bg-slate-950 border border-slate-800 rounded-lg space-y-3 text-xs">
-              <h3 className="font-medium text-slate-200">Save Current Program</h3>
+            <form onSubmit={handleSaveCurrent} className="p-3.5 bg-[#10141e] border border-slate-800 rounded-lg space-y-3 text-xs">
+              <h3 className="font-semibold text-slate-200">Save Program to Cloud</h3>
               <div>
                 <label className="block text-slate-400 mb-1">Title</label>
                 <input
@@ -137,7 +137,7 @@ export const SavedProgramsDrawer: React.FC<SavedProgramsDrawerProps> = ({
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g. Binary Search Tree Implementation"
-                  className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-[#0a0d14] border border-slate-800 rounded px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-500"
                 />
               </div>
               <div>
@@ -147,21 +147,21 @@ export const SavedProgramsDrawer: React.FC<SavedProgramsDrawerProps> = ({
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
                   placeholder="Notes about algorithm or complexity"
-                  className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-[#0a0d14] border border-slate-800 rounded px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-500"
                 />
               </div>
               <div className="flex items-center justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setShowSaveForm(false)}
-                  className="px-3 py-1 text-slate-400 hover:text-slate-200"
+                  className="px-3 py-1 text-slate-400 hover:text-slate-200 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded font-medium disabled:opacity-50"
+                  className="px-3.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded font-medium disabled:opacity-50 transition-colors cursor-pointer"
                 >
                   {isSaving ? 'Saving...' : 'Save'}
                 </button>
@@ -172,7 +172,7 @@ export const SavedProgramsDrawer: React.FC<SavedProgramsDrawerProps> = ({
           {/* List of saved programs */}
           {isLoading ? (
             <div className="flex items-center justify-center py-12 text-slate-500">
-              <Loader2 className="w-6 h-6 animate-spin mr-2" /> Loading saved programs...
+              <Loader2 className="w-5 h-5 animate-spin mr-2 text-indigo-400" /> Loading saved programs...
             </div>
           ) : programs.length === 0 ? (
             <div className="text-center py-12 text-slate-500 text-xs">
@@ -183,13 +183,13 @@ export const SavedProgramsDrawer: React.FC<SavedProgramsDrawerProps> = ({
               {programs.map((prog) => (
                 <div
                   key={prog.id}
-                  className="p-3 bg-slate-950/80 border border-slate-800 rounded-lg flex flex-col gap-2 hover:border-slate-700 transition-colors"
+                  className="p-3 bg-[#10141e] border border-slate-800 rounded-lg flex flex-col gap-2 hover:border-slate-700 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <h4 className="text-xs font-semibold text-slate-200">{prog.title}</h4>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[10px] font-mono text-indigo-400 uppercase">
+                        <span className="text-[10px] font-mono text-indigo-400 uppercase font-semibold">
                           {prog.language}
                         </span>
                         <span className="text-[10px] text-slate-500">
@@ -201,7 +201,7 @@ export const SavedProgramsDrawer: React.FC<SavedProgramsDrawerProps> = ({
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => handleDelete(prog.id)}
-                        className="p-1 text-slate-500 hover:text-red-400 rounded hover:bg-slate-900"
+                        className="p-1 text-slate-500 hover:text-rose-400 rounded hover:bg-slate-800 transition-colors cursor-pointer"
                         title="Delete Program"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -211,7 +211,7 @@ export const SavedProgramsDrawer: React.FC<SavedProgramsDrawerProps> = ({
                           onLoadProgram(prog)
                           onClose()
                         }}
-                        className="flex items-center gap-1 px-2 py-1 bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 text-[11px] rounded transition-colors"
+                        className="flex items-center gap-1 px-2 py-0.5 bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 text-[11px] rounded border border-indigo-500/30 transition-colors cursor-pointer"
                         title="Load into Editor"
                       >
                         <span>Load</span>
@@ -221,7 +221,7 @@ export const SavedProgramsDrawer: React.FC<SavedProgramsDrawerProps> = ({
                   </div>
 
                   {prog.description && (
-                    <p className="text-[11px] text-slate-400 line-clamp-2">{prog.description}</p>
+                    <p className="text-[11px] text-slate-400 line-clamp-2 leading-relaxed">{prog.description}</p>
                   )}
                 </div>
               ))}

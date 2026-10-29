@@ -23,6 +23,7 @@ import { DSACanvas } from './components/Visualizer/DSACanvas'
 import { TraceStepperPanel } from './components/Visualizer/TraceStepperPanel'
 import { AuthModal } from './components/Auth/AuthModal'
 import { SavedProgramsDrawer } from './components/SavedPrograms/SavedProgramsDrawer'
+import { StatusBar } from './components/Status/StatusBar'
 
 export function App() {
   const [, startTransition] = useTransition()
@@ -30,6 +31,10 @@ export function App() {
   // Navigation & View Mode
   const [activeTab, setActiveTab] = useState<ActiveStudioTab>('editor')
   const [useRealApi, setUseRealApi] = useState<boolean>(true)
+
+  // Split-pane sizing for desktop
+  const [editorWidthPercent, setEditorWidthPercent] = useState<number>(58)
+  const [isDraggingSplitter, setIsDraggingSplitter] = useState<boolean>(false)
 
   // User & Auth State
   const [currentUser, setCurrentUser] = useState<User | null>(() => AuthService.getCurrentUser())
@@ -56,6 +61,32 @@ export function App() {
 
   // History State
   const [history, setHistory] = useState<SubmissionHistoryItem[]>([])
+
+  // Splitter mouse drag handler
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isDraggingSplitter) return
+      const containerWidth = window.innerWidth
+      const newPercent = Math.min(80, Math.max(25, (e.clientX / containerWidth) * 100))
+      setEditorWidthPercent(newPercent)
+    }
+
+    const handleMouseUp = () => {
+      if (isDraggingSplitter) {
+        setIsDraggingSplitter(false)
+      }
+    }
+
+    if (isDraggingSplitter) {
+      window.addEventListener('mousemove', handleMouseMove)
+      window.addEventListener('mouseup', handleMouseUp)
+    }
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('mouseup', handleMouseUp)
+    }
+  }, [isDraggingSplitter])
 
   // Language Change Handler
   const handleSelectLanguage = (newLang: LanguageId) => {
@@ -226,7 +257,7 @@ export function App() {
   }, [isHistoryOpen, isAuthOpen, isSavedProgramsOpen])
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-slate-950 text-slate-100 overflow-hidden font-sans">
+    <div className="flex flex-col h-screen w-screen bg-[#0a0d14] text-slate-100 overflow-hidden font-sans select-none">
       {/* 1. Global Header with Navigation & Authentication */}
       <Navbar
         onToggleHistory={() => startTransition(() => setIsHistoryOpen((prev) => !prev))}
@@ -267,55 +298,69 @@ export function App() {
       <main className="flex-1 flex flex-col md:flex-row overflow-hidden relative">
         {activeTab === 'editor' && (
           <>
-            {/* Left Side: Code Editor & Optional Stdin Drawer */}
-            <section
-              className="flex-1 flex flex-col min-w-0 h-1/2 md:h-full overflow-hidden"
-              aria-label="Code Editor Panel"
-            >
-              <div className="flex-1 overflow-hidden relative">
-                <CodeEditor
-                  code={code}
-                  onChange={setCode}
-                  languageConfig={SUPPORTED_LANGUAGES[selectedLanguage]}
-                  onRunShortcut={handleRun}
-                  readOnly={isRunning}
+            {/* Desktop Resizable View / Mobile Stacked View */}
+            <div className="flex-1 flex flex-col md:flex-row h-full w-full overflow-hidden">
+              {/* Left Side: Code Editor & Stdin Drawer */}
+              <section
+                style={{ width: window.innerWidth >= 768 ? `${editorWidthPercent}%` : '100%' }}
+                className="flex flex-col min-w-0 h-1/2 md:h-full overflow-hidden"
+                aria-label="Code Editor Panel"
+              >
+                <div className="flex-1 overflow-hidden relative">
+                  <CodeEditor
+                    code={code}
+                    onChange={setCode}
+                    languageConfig={SUPPORTED_LANGUAGES[selectedLanguage]}
+                    onRunShortcut={handleRun}
+                    readOnly={isRunning}
+                  />
+                </div>
+
+                {/* Stdin Drawer */}
+                <StdinPanel
+                  stdin={stdin}
+                  onChange={setStdin}
+                  onClear={() => setStdin('')}
+                  onLoadSample={() =>
+                    setStdin(SUPPORTED_LANGUAGES[selectedLanguage].sampleStdin || '')
+                  }
+                  onClose={() => setIsStdinOpen(false)}
+                  isOpen={isStdinOpen}
                 />
+              </section>
+
+              {/* Draggable Vertical Splitter Divider on Desktop */}
+              <div
+                onMouseDown={() => setIsDraggingSplitter(true)}
+                className="hidden md:flex items-center justify-center w-1.5 hover:w-2 bg-[#0c1017] hover:bg-indigo-600/80 cursor-col-resize transition-all select-none z-10 border-x border-slate-800/80 group"
+                title="Drag to resize editor and console"
+              >
+                <div className="w-0.5 h-6 rounded-full bg-slate-700 group-hover:bg-white transition-colors" />
               </div>
 
-              {/* Stdin Drawer */}
-              <StdinPanel
-                stdin={stdin}
-                onChange={setStdin}
-                onClear={() => setStdin('')}
-                onLoadSample={() =>
-                  setStdin(SUPPORTED_LANGUAGES[selectedLanguage].sampleStdin || '')
-                }
-                onClose={() => setIsStdinOpen(false)}
-                isOpen={isStdinOpen}
-              />
-            </section>
-
-            {/* Right Side: Output & Diagnostics Console */}
-            <section
-              className="w-full md:w-[45%] lg:w-[40%] xl:w-[38%] h-1/2 md:h-full flex flex-col overflow-hidden"
-              aria-label="Output & Diagnostics Panel"
-            >
-              <OutputConsole
-                result={executionResult}
-                status={status}
-                stdoutLogs={stdoutLogs}
-                stderrLogs={stderrLogs}
-                onClear={handleClearConsole}
-                currentLanguage={selectedLanguage}
-                currentSourceCode={code}
-              />
-            </section>
+              {/* Right Side: Output & Diagnostics Console */}
+              <section
+                style={{ width: window.innerWidth >= 768 ? `calc(100% - ${editorWidthPercent}% - 6px)` : '100%' }}
+                className="h-1/2 md:h-full flex flex-col overflow-hidden min-w-0"
+                aria-label="Output & Diagnostics Panel"
+              >
+                <OutputConsole
+                  result={executionResult}
+                  status={status}
+                  stdoutLogs={stdoutLogs}
+                  stderrLogs={stderrLogs}
+                  onClear={handleClearConsole}
+                  currentLanguage={selectedLanguage}
+                  currentSourceCode={code}
+                />
+              </section>
+            </div>
           </>
         )}
 
         {/* DSA Visualizer Workspace */}
         {activeTab === 'dsa' && (
-          <section className="flex-1 h-full p-4 overflow-hidden" aria-label="DSA Visualizer Panel">
+          <section className="flex-1 h-full p-3 md:p-4 overflow-hidden" aria-label="DSA Visualizer Panel">
             <DSACanvas />
           </section>
         )}
@@ -362,8 +407,19 @@ export function App() {
         currentSourceCode={code}
         onLoadProgram={handleLoadSavedProgram}
       />
+
+      {/* 7. Bottom IDE Status Bar */}
+      <StatusBar
+        languageConfig={SUPPORTED_LANGUAGES[selectedLanguage]}
+        status={status}
+        isRunning={isRunning}
+        metrics={executionResult?.metrics}
+        useRealApi={useRealApi}
+        lineCount={code.split('\n').length}
+      />
     </div>
   )
 }
 
 export default App
+

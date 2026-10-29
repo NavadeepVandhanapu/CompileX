@@ -9,7 +9,7 @@ import {
   Terminal,
   ChevronDown,
   Trash2,
-  Sparkles,
+  Layers,
 } from 'lucide-react'
 
 interface ActionToolbarProps {
@@ -44,16 +44,17 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
   const currentLang = SUPPORTED_LANGUAGES[selectedLanguage]
 
   return (
-    <div className="bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 py-2 flex flex-wrap items-center justify-between gap-3">
-      {/* Left: Language Selection & Starter Template */}
-      <div className="flex items-center gap-2">
-        <div className="relative inline-block">
+    <div className="h-11 bg-[#0e131d] border-b border-slate-800/80 px-3.5 flex items-center justify-between gap-2 select-none shrink-0 z-20">
+      {/* Left: Language Selection & Environment Details */}
+      <div className="flex items-center gap-2 min-w-0">
+        {/* Language Selector */}
+        <div className="relative inline-flex items-center">
           <select
             value={selectedLanguage}
             onChange={(e) => onSelectLanguage(e.target.value as LanguageId)}
             disabled={isRunning}
             aria-label="Select Programming Language"
-            className="appearance-none bg-slate-800 hover:bg-slate-750 text-slate-100 text-xs font-semibold py-1.5 pl-3 pr-8 rounded-lg border border-slate-700 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="appearance-none bg-slate-900 hover:bg-slate-850 text-slate-100 text-xs font-medium h-7 pl-2.5 pr-7 rounded-md border border-slate-700/80 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {LANGUAGE_LIST.map((lang) => (
               <option key={lang.id} value={lang.id}>
@@ -61,42 +62,48 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
               </option>
             ))}
           </select>
-          <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
 
-        <span className="hidden lg:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono text-slate-400 bg-slate-800/60 border border-slate-700/40">
+        {/* Compiler Version Badge */}
+        <span className="hidden sm:inline-flex items-center h-7 px-2 rounded-md text-[11px] font-mono text-slate-400 bg-slate-900/60 border border-slate-800">
           {currentLang.compiler}
         </span>
 
+        {/* Reset Boilerplate */}
         <button
           onClick={onResetCode}
           disabled={isRunning}
           title="Reset to starter boilerplate"
-          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800/70 hover:bg-slate-800 border border-slate-700/70 transition-colors disabled:opacity-40 cursor-pointer"
+          className="flex items-center gap-1.5 h-7 px-2.5 rounded-md text-xs font-medium text-slate-300 hover:text-white bg-slate-900/60 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition-colors disabled:opacity-40 cursor-pointer"
         >
-          <RotateCcw className="w-3 h-3" />
-          <span className="hidden sm:inline">Reset</span>
+          <RotateCcw className="w-3 h-3 text-slate-400" />
+          <span className="hidden md:inline">Reset</span>
         </button>
 
+        {/* Stdin Toggle */}
         <button
           onClick={onToggleStdin}
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+          className={`flex items-center gap-1.5 h-7 px-2.5 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
             isStdinOpen
-              ? 'bg-sky-500/15 border-sky-500/40 text-sky-300'
-              : 'bg-slate-800/70 hover:bg-slate-800 border-slate-700/70 text-slate-300 hover:text-white'
+              ? 'bg-indigo-950/40 border-indigo-500/40 text-indigo-300'
+              : 'bg-slate-900/60 hover:bg-slate-800 border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white'
           }`}
-          title="Toggle Standard Input Drawer"
+          title="Toggle Standard Input (stdin) Panel"
         >
-          <Terminal className="w-3.5 h-3.5" />
+          <Terminal className="w-3.5 h-3.5 text-slate-400" />
           <span>Stdin</span>
+          {isStdinOpen && (
+            <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+          )}
         </button>
 
         {/* Tracing Checkbox Toggle */}
         <label
-          className={`hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer select-none ${
+          className={`hidden lg:flex items-center gap-1.5 h-7 px-2.5 rounded-md text-xs font-medium border transition-colors cursor-pointer select-none ${
             isTraceRequested
-              ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300'
-              : 'bg-slate-800/60 border-slate-700/60 text-slate-400 hover:text-slate-200'
+              ? 'bg-violet-950/40 border-violet-500/40 text-violet-300'
+              : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
           }`}
           title="Record step-by-step variables and stack frame trace (Java & Python)"
         >
@@ -105,25 +112,24 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
             checked={isTraceRequested}
             onChange={onToggleTrace}
             disabled={isRunning}
-            className="w-3.5 h-3.5 accent-indigo-500 rounded cursor-pointer"
+            className="w-3.5 h-3.5 accent-violet-500 rounded cursor-pointer"
           />
-          <Sparkles className="w-3 h-3 text-indigo-400" />
+          <Layers className="w-3 h-3 text-violet-400" />
           <span>Capture Trace</span>
         </label>
       </div>
 
       {/* Center: Live Status Badge */}
       <div className="flex items-center gap-2">
-        <span className="text-xs text-slate-400 hidden xl:inline">Status:</span>
         <StatusBadge status={status} />
       </div>
 
-      {/* Right: Execution Actions (Run, Stop, Clear) */}
-      <div className="flex items-center gap-2">
+      {/* Right: Execution Actions (Clear, Stop, Primary Run) */}
+      <div className="flex items-center gap-2 shrink-0">
         <button
           onClick={onClearConsole}
           title="Clear console output"
-          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-colors cursor-pointer"
+          className="h-7 w-7 rounded-md flex items-center justify-center text-slate-400 hover:text-slate-200 bg-slate-900/60 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition-colors cursor-pointer"
           aria-label="Clear Console"
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -133,33 +139,33 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
         <button
           onClick={onStop}
           disabled={!isRunning}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all duration-150 ${
+          className={`flex items-center gap-1.5 h-7 px-2.5 rounded-md text-xs font-medium border transition-colors ${
             isRunning
-              ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 hover:bg-rose-500/30 cursor-pointer shadow-sm shadow-rose-900/30'
-              : 'bg-slate-800/40 text-slate-600 border-slate-800 cursor-not-allowed opacity-50'
+              ? 'bg-rose-950/40 text-rose-300 border-rose-500/40 hover:bg-rose-900/50 cursor-pointer shadow-xs'
+              : 'bg-slate-900/40 text-slate-600 border-slate-800/60 cursor-not-allowed opacity-50'
           }`}
           title={isRunning ? 'Cancel active execution' : 'Stop enabled only while running'}
           aria-label="Stop Execution"
         >
-          <Square className="w-3.5 h-3.5 fill-current" />
+          <Square className="w-3 h-3 fill-current" />
           <span>Stop</span>
         </button>
 
-        {/* Run Button */}
+        {/* Primary Run Button */}
         <button
           onClick={onRun}
           disabled={isRunning}
-          className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-bold text-white shadow-md transition-all duration-150 ${
+          className={`flex items-center gap-2 h-7 px-3.5 rounded-md text-xs font-semibold text-white transition-all shadow-xs ${
             isRunning
-              ? 'bg-slate-700 cursor-not-allowed opacity-60'
-              : 'bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 active:scale-95 shadow-sky-900/30 cursor-pointer'
+              ? 'bg-slate-800 text-slate-400 cursor-not-allowed border border-slate-700'
+              : 'bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 hover:shadow-indigo-500/20 border border-indigo-500/50 cursor-pointer'
           }`}
           title="Execute program (Ctrl+Enter / Cmd+Enter)"
           aria-label="Run Code"
         >
-          <Play className="w-3.5 h-3.5 fill-current" />
+          <Play className="w-3 h-3 fill-current" />
           <span>{isRunning ? 'Running...' : 'Run'}</span>
-          <span className="hidden md:inline-block ml-1 text-[10px] font-mono px-1.5 py-0.2 rounded bg-black/25 text-sky-100">
+          <span className="hidden sm:inline-block ml-0.5 text-[10px] font-mono px-1 py-0.2 rounded bg-indigo-900/60 text-indigo-200 border border-indigo-400/20">
             Ctrl+↵
           </span>
         </button>
@@ -167,3 +173,4 @@ export const ActionToolbar: React.FC<ActionToolbarProps> = ({
     </div>
   )
 }
+

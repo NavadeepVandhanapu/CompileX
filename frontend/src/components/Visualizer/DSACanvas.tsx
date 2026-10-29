@@ -110,21 +110,26 @@ export const DSACanvas: React.FC = () => {
   }, [currentStep])
 
   return (
-    <div className="flex flex-col h-full bg-slate-900 border border-slate-800 rounded-lg overflow-hidden p-4">
+    <div className="flex flex-col h-full bg-[#0c1017] border border-slate-800/80 rounded-lg overflow-hidden p-4">
       {/* Header & Controls bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
         <div className="flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-indigo-400" />
-          <h2 className="text-sm font-semibold text-slate-100">Interactive DSA Visualizer</h2>
+          <div className="w-7 h-7 rounded-md bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
+            <BarChart3 className="w-4 h-4 text-indigo-400" />
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold text-slate-100">Interactive DSA Visualizer</h2>
+            <p className="text-[11px] text-slate-500">Step-by-step algorithmic state machine & animation</p>
+          </div>
         </div>
 
         {/* Algorithm Select */}
         <div className="flex items-center gap-2">
-          <label className="text-xs text-slate-400">Algorithm:</label>
+          <label className="text-xs text-slate-400 font-medium">Algorithm:</label>
           <select
             value={algorithm}
             onChange={(e) => setAlgorithm(e.target.value as DsaAlgorithmType)}
-            className="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded px-2.5 py-1.5 focus:outline-none focus:border-indigo-500"
+            className="bg-slate-900 border border-slate-700/80 text-slate-200 text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-indigo-500 font-medium cursor-pointer"
           >
             {ALGORITHMS.map((algo) => (
               <option key={algo.id} value={algo.id}>
@@ -135,14 +140,14 @@ export const DSACanvas: React.FC = () => {
         </div>
       </div>
 
-      {/* Input Configuration */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 py-3 border-b border-slate-800 text-xs">
+      {/* Input Configuration Bar */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 py-3 border-b border-slate-800/80 text-xs">
         <div className="flex flex-col gap-1 md:col-span-2">
-          <label className="text-slate-400 flex items-center justify-between">
+          <label className="text-slate-400 flex items-center justify-between font-medium">
             <span>Array Elements (comma separated):</span>
             <button
               onClick={generateRandomArray}
-              className="text-indigo-400 hover:text-indigo-300 flex items-center gap-1 text-[11px]"
+              className="text-indigo-400 hover:text-indigo-300 flex items-center gap-1 text-[11px] font-medium transition-colors cursor-pointer"
             >
               <Shuffle className="w-3 h-3" /> Randomize
             </button>
@@ -151,30 +156,30 @@ export const DSACanvas: React.FC = () => {
             type="text"
             value={inputArrayStr}
             onChange={(e) => setInputArrayStr(e.target.value)}
-            className="bg-slate-800 border border-slate-700 text-slate-200 rounded px-2 py-1 focus:outline-none focus:border-indigo-500"
-            placeholder="e.g. 25, 12, 89, 45, 6"
+            className="bg-[#121824] border border-slate-800 text-slate-200 font-mono text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-indigo-500"
+            placeholder="e.g. 25, 12, 89, 45, 6, 33, 71, 18"
           />
         </div>
 
         {algorithm === 'BINARY_SEARCH' && (
           <div className="flex flex-col gap-1">
-            <label className="text-slate-400 flex items-center gap-1">
+            <label className="text-slate-400 flex items-center gap-1 font-medium">
               <Search className="w-3 h-3 text-cyan-400" /> Target Value:
             </label>
             <input
               type="number"
               value={targetValue}
               onChange={(e) => setTargetValue(parseInt(e.target.value, 10) || 0)}
-              className="bg-slate-800 border border-slate-700 text-slate-200 rounded px-2 py-1 focus:outline-none focus:border-cyan-500"
+              className="bg-[#121824] border border-slate-800 text-slate-200 font-mono text-xs rounded-md px-2.5 py-1.5 focus:outline-none focus:border-cyan-500"
             />
           </div>
         )}
       </div>
 
-      {/* Visual Canvas */}
-      <div className="flex-1 flex flex-col justify-end items-center p-6 bg-slate-950/70 rounded-lg my-3 min-h-[220px]">
+      {/* Visual Canvas Area */}
+      <div className="flex-1 flex flex-col justify-end items-center p-6 bg-[#0e131d] border border-slate-800/60 rounded-lg my-3 min-h-[220px]">
         {currentStep && currentStep.array.length > 0 ? (
-          <div className="flex items-end justify-center gap-3 w-full max-w-2xl h-44 pb-4">
+          <div className="flex items-end justify-center gap-2.5 w-full max-w-2xl h-48 pb-2">
             {currentStep.array.map((val, idx) => {
               const isComparing = currentStep.eventType === 'COMPARE' && currentStep.indices.includes(idx)
               const isSwapping = currentStep.eventType === 'SWAP' && currentStep.indices.includes(idx)
@@ -187,32 +192,32 @@ export const DSACanvas: React.FC = () => {
                 currentStep.searchRange == null ||
                 (idx >= currentStep.searchRange[0] && idx <= currentStep.searchRange[1])
 
-              let barColor = 'bg-slate-700'
+              let barColor = 'bg-slate-700/80 border border-slate-600/50'
               if (isFound) {
-                barColor = 'bg-emerald-500 shadow-lg shadow-emerald-500/30'
+                barColor = 'bg-emerald-500 border border-emerald-400 shadow-sm shadow-emerald-500/20'
               } else if (isSwapping) {
-                barColor = 'bg-purple-500 shadow-lg shadow-purple-500/30'
+                barColor = 'bg-violet-500 border border-violet-400 shadow-sm shadow-violet-500/20'
               } else if (isComparing) {
-                barColor = 'bg-amber-500 shadow-lg shadow-amber-500/30'
+                barColor = 'bg-amber-500 border border-amber-400 shadow-sm shadow-amber-500/20'
               } else if (isVisiting) {
-                barColor = 'bg-cyan-500 shadow-lg shadow-cyan-500/30'
+                barColor = 'bg-cyan-500 border border-cyan-400 shadow-sm shadow-cyan-500/20'
               } else if (isSorted) {
-                barColor = 'bg-teal-500/80'
+                barColor = 'bg-teal-500/80 border border-teal-400/50'
               }
 
-              const heightPercent = Math.max(15, Math.min(100, (val / maxValue) * 100))
+              const heightPercent = Math.max(16, Math.min(100, (val / maxValue) * 100))
 
               return (
                 <div
                   key={idx}
-                  className={`flex flex-col items-center transition-all duration-200 flex-1 max-w-[50px] ${
+                  className={`flex flex-col items-center transition-all duration-150 flex-1 max-w-[52px] ${
                     inSearchRange ? 'opacity-100' : 'opacity-25'
                   }`}
                 >
-                  <span className="text-[11px] font-mono text-slate-300 mb-1">{val}</span>
+                  <span className="text-[11px] font-mono font-medium text-slate-300 mb-1">{val}</span>
                   <div
                     style={{ height: `${heightPercent}%` }}
-                    className={`w-full rounded-t-md transition-all duration-200 ${barColor}`}
+                    className={`w-full rounded-t-md transition-all duration-150 ${barColor}`}
                   />
                   <span className="text-[10px] font-mono text-slate-500 mt-1">[{idx}]</span>
                 </div>
@@ -224,19 +229,19 @@ export const DSACanvas: React.FC = () => {
         )}
 
         {/* Step Explanation Banner */}
-        <div className="w-full bg-slate-900/90 border border-slate-800 rounded-md p-2.5 text-center mt-2">
+        <div className="w-full bg-[#121824] border border-slate-800/80 rounded-md p-2.5 text-center mt-3">
           <p className="text-xs text-indigo-200 font-medium">
             {currentStep?.description || 'Select an algorithm to begin.'}
           </p>
         </div>
       </div>
 
-      {/* Control Bar: Stepper & Speed */}
+      {/* Control Bar: Stepper & Playback */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs text-slate-300">
         <div className="flex items-center gap-1.5">
           <button
             onClick={handleReset}
-            className="p-1.5 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200"
+            className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-transparent hover:border-slate-700 transition-colors cursor-pointer"
             title="Reset"
           >
             <RotateCcw className="w-4 h-4" />
@@ -244,22 +249,22 @@ export const DSACanvas: React.FC = () => {
           <button
             onClick={handleStepBackward}
             disabled={currentStepIndex === 0}
-            className="p-1.5 rounded hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-transparent"
+            className="p-1.5 rounded-md hover:bg-slate-800 disabled:opacity-30 disabled:hover:bg-transparent text-slate-300 border border-transparent hover:border-slate-700 transition-colors cursor-pointer"
             title="Step Backward"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
             onClick={handlePlayPause}
-            className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded font-medium flex items-center gap-1"
+            className="px-3.5 py-1 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white rounded-md font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
           >
-            {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+            {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
             <span>{isPlaying ? 'Pause' : 'Play'}</span>
           </button>
           <button
             onClick={handleStepForward}
             disabled={currentStepIndex >= steps.length - 1}
-            className="p-1.5 rounded hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-transparent"
+            className="p-1.5 rounded-md hover:bg-slate-800 disabled:opacity-30 disabled:hover:bg-transparent text-slate-300 border border-transparent hover:border-slate-700 transition-colors cursor-pointer"
             title="Step Forward"
           >
             <ChevronRight className="w-4 h-4" />
@@ -267,12 +272,12 @@ export const DSACanvas: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-4">
-          <span className="font-mono text-[11px] text-slate-400">
-            Step {currentStepIndex + 1} / {steps.length}
+          <span className="font-mono text-[11px] text-slate-400 px-2 py-0.5 rounded bg-slate-900 border border-slate-800">
+            Step <strong className="text-slate-200">{currentStepIndex + 1}</strong> / {steps.length}
           </span>
 
           <div className="flex items-center gap-2">
-            <span className="text-[11px] text-slate-400">Speed:</span>
+            <span className="text-[11px] text-slate-400 font-medium">Speed:</span>
             <input
               type="range"
               min="0.25"
