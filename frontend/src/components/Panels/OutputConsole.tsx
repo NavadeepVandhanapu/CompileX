@@ -15,6 +15,8 @@ import {
   Sparkles,
   ShieldCheck,
   Loader2,
+  Globe,
+  Cpu as CpuLocal,
 } from 'lucide-react'
 
 interface OutputConsoleProps {
@@ -380,7 +382,9 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
               {isAiLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Analyzing Code Structure...</span>
+                  <span>
+                    {allowExternalAi ? 'Sending to Groq AI...' : 'Analyzing Code Structure...'}
+                  </span>
                 </>
               ) : (
                 <>
@@ -398,6 +402,21 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
 
             {aiResponse && (
               <div className="p-3 bg-slate-950 rounded-lg border border-slate-800 space-y-3 text-xs">
+                {/* Provider Badge */}
+                <div className="flex items-center gap-1.5">
+                  {aiResponse.providerName?.toLowerCase().includes('groq') ? (
+                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-950/70 border border-violet-700/60 text-violet-300 text-[10px] font-semibold">
+                      <Globe className="w-2.5 h-2.5" />
+                      Groq AI
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-700/60 text-emerald-300 text-[10px] font-semibold">
+                      <CpuLocal className="w-2.5 h-2.5" />
+                      Local Heuristic
+                    </span>
+                  )}
+                </div>
+
                 <div>
                   <h4 className="text-[11px] font-bold uppercase tracking-wider text-indigo-400 mb-1">
                     Summary
@@ -419,7 +438,7 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
                 {aiResponse.suggestedFixes && aiResponse.suggestedFixes.length > 0 && (
                   <div>
                     <h4 className="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1">
-                      Suggestions & Optimization
+                      Suggestions & Analysis
                     </h4>
                     <ul className="list-disc list-inside space-y-1 text-slate-300 pl-1 font-sans">
                       {aiResponse.suggestedFixes.map((fix, idx) => (

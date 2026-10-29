@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-@Component
+@Component("mockAiExplainerProvider")
 public class MockAiExplainerProvider implements AiExplainerProvider {
 
     @Override
