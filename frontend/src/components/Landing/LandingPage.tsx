@@ -112,7 +112,7 @@ int main() {
   ]
 
   return (
-    <div className="min-h-screen w-screen bg-[#0a0d14] text-slate-100 font-sans selection:bg-indigo-500/30 selection:text-indigo-200">
+    <div className="min-h-screen w-full bg-[#0a0d14] text-slate-100 font-sans overflow-x-hidden selection:bg-indigo-500/30 selection:text-indigo-200">
       {/* Navigation Bar */}
       <header className="sticky top-0 z-50 backdrop-blur-md bg-[#0a0d14]/85 border-b border-slate-800/80 px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-8">

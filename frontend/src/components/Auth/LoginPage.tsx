@@ -36,7 +36,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onNavigate }) =
   }
 
   return (
-    <div className="min-h-screen w-screen bg-[#0a0d14] text-slate-100 flex flex-col justify-between select-none">
+    <div className="min-h-screen w-full bg-[#0a0d14] text-slate-100 flex flex-col justify-between overflow-y-auto overflow-x-hidden select-none">
       {/* Top Simple Header */}
       <header className="h-14 px-6 flex items-center justify-between border-b border-slate-800/80 bg-[#0c1017]">
         <button
