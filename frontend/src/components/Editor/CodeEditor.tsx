@@ -1,7 +1,7 @@
 import React from 'react'
 import Editor, { type OnMount } from '@monaco-editor/react'
 import type { LanguageConfig } from '../../types'
-import { FileCode2, Code2 } from 'lucide-react'
+import { FileCode2 } from 'lucide-react'
 
 interface CodeEditorProps {
   code: string
@@ -39,22 +39,22 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
   const lineCount = code.split('\n').length
 
   return (
-    <div className="flex flex-col h-full w-full bg-[#10141e] border-r border-slate-800/80 overflow-hidden">
+    <div className="flex flex-col h-full w-full bg-[#0D1117] border-r border-[#30363D] overflow-hidden">
       {/* Editor Tab Bar */}
-      <div className="h-8 flex items-center justify-between px-2 bg-[#0c1017] border-b border-slate-800/80 text-xs select-none shrink-0">
+      <div className="h-8 flex items-center justify-between px-2 bg-[#161B22] border-b border-[#30363D] text-xs select-none shrink-0 font-sans">
         <div className="flex items-center">
           {/* Active File Tab */}
-          <div className="flex items-center gap-2 px-3 py-1 bg-[#10141e] border-t-2 border-t-indigo-500 border-x border-slate-800/80 rounded-t text-xs font-mono font-medium text-slate-100">
-            <FileCode2 className="w-3.5 h-3.5 text-indigo-400" />
+          <div className="flex items-center gap-2 px-3 py-1 bg-[#0D1117] border-t-2 border-t-[#2F81F7] border-x border-[#30363D] rounded-t text-xs font-mono font-medium text-[#E6EDF3]">
+            <FileCode2 className="w-3.5 h-3.5 text-[#2F81F7]" />
             <span>{languageConfig.fileName}</span>
-            <span className="text-[10px] text-slate-500">
+            <span className="text-[10px] text-[#9DA7B3]">
               ({languageConfig.monacoLanguage})
             </span>
           </div>
         </div>
 
         {/* File Stats / Status */}
-        <div className="flex items-center gap-3 text-[11px] text-slate-500 font-mono pr-2">
+        <div className="flex items-center gap-3 text-[11px] text-[#9DA7B3] font-mono pr-2">
           <span className="hidden sm:inline">UTF-8</span>
           <span className="hidden sm:inline">Spaces: 4</span>
           <span>{lineCount} {lineCount === 1 ? 'line' : 'lines'}</span>
@@ -62,43 +62,33 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
       </div>
 
       {/* Monaco Container */}
-      <div className="relative flex-1 w-full h-full min-h-0 overflow-hidden">
+      <div className="flex-1 overflow-hidden">
         <Editor
           height="100%"
           language={languageConfig.monacoLanguage}
           value={code}
-          theme="vs-dark"
           onChange={(val) => onChange(val || '')}
           onMount={handleEditorDidMount}
-          loading={
-            <div className="flex items-center justify-center h-full text-slate-400 gap-2 bg-[#10141e]">
-              <Code2 className="w-5 h-5 animate-pulse text-indigo-400" />
-              <span className="text-sm font-medium">Initializing Monaco Editor...</span>
-            </div>
-          }
+          theme="vs-dark"
           options={{
             readOnly,
-            fontSize: 13.5,
-            fontFamily: "'JetBrains Mono', 'Fira Code', 'Consolas', monospace",
-            minimap: { enabled: true, maxColumn: 80 },
+            fontSize: 13,
+            fontFamily: "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace",
+            minimap: { enabled: false },
             scrollBeyondLastLine: false,
-            automaticLayout: true,
-            tabSize: 4,
-            insertSpaces: true,
-            formatOnPaste: true,
-            formatOnType: true,
-            bracketPairColorization: { enabled: true },
+            wordWrap: 'on',
             lineNumbers: 'on',
-            lineDecorationsWidth: 10,
-            cursorBlinking: 'smooth',
-            cursorSmoothCaretAnimation: 'on',
+            renderWhitespace: 'selection',
+            tabSize: 4,
+            automaticLayout: true,
+            padding: { top: 8, bottom: 8 },
             smoothScrolling: true,
-            padding: { top: 12, bottom: 12 },
-            renderLineHighlight: 'all',
+            cursorBlinking: 'smooth',
+            overviewRulerBorder: false,
+            hideCursorInOverviewRuler: true,
           }}
         />
       </div>
     </div>
   )
 }
-

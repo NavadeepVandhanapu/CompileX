@@ -21,18 +21,18 @@ export const StatusBar: React.FC<StatusBarProps> = ({
   lineCount,
 }) => {
   return (
-    <footer className="h-6 bg-[#090c13] border-t border-slate-800/80 text-slate-400 text-[11px] font-mono px-3 flex items-center justify-between select-none shrink-0 z-30">
+    <footer className="h-6 bg-[#161B22] border-t border-[#30363D] text-[#9DA7B3] text-[11px] font-mono px-3 flex items-center justify-between select-none shrink-0 z-30">
       {/* Left section: Language & Editor Attributes */}
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-1.5 text-slate-300">
-          <Terminal className="w-3 h-3 text-indigo-400" />
+        <div className="flex items-center gap-1.5 text-[#E6EDF3]">
+          <Terminal className="w-3 h-3 text-[#2F81F7]" />
           <span className="font-medium">{languageConfig.name}</span>
-          <span className="text-slate-500 hidden sm:inline">({languageConfig.version})</span>
+          <span className="text-[#9DA7B3] hidden sm:inline">({languageConfig.version})</span>
         </div>
 
-        <span className="text-slate-700 hidden sm:inline">|</span>
+        <span className="text-[#30363D] hidden sm:inline">|</span>
 
-        <div className="hidden md:flex items-center gap-2 text-slate-500">
+        <div className="hidden md:flex items-center gap-2 text-[#9DA7B3]">
           <span>UTF-8</span>
           <span>Spaces: 4</span>
           <span>{lineCount} {lineCount === 1 ? 'line' : 'lines'}</span>
@@ -43,17 +43,17 @@ export const StatusBar: React.FC<StatusBarProps> = ({
       <div className="flex items-center gap-3">
         <StatusBadge status={status} className="scale-90" />
         {isRunning && (
-          <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse" title="Active execution in progress" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#2F81F7] animate-pulse" title="Active execution in progress" />
         )}
 
         {metrics && (
-          <div className="hidden sm:flex items-center gap-3 text-slate-400">
+          <div className="hidden sm:flex items-center gap-3 text-[#9DA7B3]">
             <span className="flex items-center gap-1">
-              <Clock className="w-3 h-3 text-slate-500" />
+              <Clock className="w-3 h-3 text-[#9DA7B3]" />
               <span>{metrics.executionTimeMs} ms</span>
             </span>
             <span className="flex items-center gap-1">
-              <HardDrive className="w-3 h-3 text-slate-500" />
+              <HardDrive className="w-3 h-3 text-[#9DA7B3]" />
               <span>{(metrics.memoryUsedBytes / (1024 * 1024)).toFixed(1)} MB</span>
             </span>
           </div>
@@ -65,24 +65,24 @@ export const StatusBar: React.FC<StatusBarProps> = ({
         <div className="flex items-center gap-1.5">
           <span
             className={`w-1.5 h-1.5 rounded-full ${
-              useRealApi ? 'bg-emerald-400' : 'bg-amber-400'
+              useRealApi ? 'bg-[#3FB950]' : 'bg-[#D29922]'
             }`}
           />
-          <span className="hidden sm:inline text-slate-400">
-            {useRealApi ? 'Live Backend API' : 'Client Simulation'}
+          <span className="hidden sm:inline text-[#9DA7B3]">
+            {useRealApi ? 'Live Backend API' : 'Simulation'}
           </span>
         </div>
 
-        <span className="text-slate-700 hidden md:inline">|</span>
+        <span className="text-[#30363D] hidden md:inline">|</span>
 
-        <div className="hidden lg:flex items-center gap-1.5 text-slate-500">
-          <Cpu className="w-3 h-3 text-slate-500" />
-          <span>Docker Sandbox Engine</span>
+        <div className="hidden lg:flex items-center gap-1.5 text-[#9DA7B3]">
+          <Cpu className="w-3 h-3 text-[#9DA7B3]" />
+          <span>Docker Sandbox</span>
         </div>
 
-        <div className="hidden xl:flex items-center gap-1 text-[10px] text-slate-600 bg-slate-900/80 px-1.5 py-0.2 rounded border border-slate-800">
+        <div className="hidden xl:flex items-center gap-1 text-[10px] text-[#9DA7B3] bg-[#0D1117] px-1.5 py-0.2 rounded border border-[#30363D]">
           <span>Run:</span>
-          <kbd className="text-slate-400 font-bold">Ctrl+↵</kbd>
+          <kbd className="text-[#E6EDF3] font-mono">Ctrl+↵</kbd>
         </div>
       </div>
     </footer>

@@ -122,23 +122,23 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
   }
 
   return (
-    <div className="flex flex-col h-full bg-[#0c1017] text-slate-200 border-t md:border-t-0 md:border-l border-slate-800/80 overflow-hidden">
+    <div className="flex flex-col h-full bg-[#0D1117] text-[#E6EDF3] border-t md:border-t-0 md:border-l border-[#30363D] overflow-hidden font-sans">
       {/* Console Tab Navigation Bar */}
-      <div className="h-8 flex items-center justify-between px-2 bg-[#0c1017] border-b border-slate-800/80 text-xs select-none shrink-0">
+      <div className="h-8 flex items-center justify-between px-2 bg-[#161B22] border-b border-[#30363D] text-xs select-none shrink-0">
         <div className="flex items-center gap-0.5 overflow-x-auto h-full py-0.5">
           {/* Stdout Tab */}
           <button
             onClick={() => setActiveTab('output')}
             className={`flex items-center gap-1.5 px-3 h-full rounded-t text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'output'
-                ? 'bg-[#10141e] text-slate-100 border-t-2 border-t-indigo-500 border-x border-slate-800/80 font-semibold'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/50'
+                ? 'bg-[#0D1117] text-[#E6EDF3] border-t-2 border-t-[#2F81F7] border-x border-[#30363D]'
+                : 'text-[#9DA7B3] hover:text-[#E6EDF3] hover:bg-[#21262D]'
             }`}
           >
-            <Terminal className="w-3.5 h-3.5 text-slate-400" />
+            <Terminal className="w-3.5 h-3.5 text-[#9DA7B3]" />
             <span>Stdout</span>
             {displayStdout && (
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#3FB950]" />
             )}
           </button>
 
@@ -147,14 +147,14 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
             onClick={() => setActiveTab('error')}
             className={`flex items-center gap-1.5 px-3 h-full rounded-t text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'error'
-                ? 'bg-[#10141e] text-slate-100 border-t-2 border-t-amber-500 border-x border-slate-800/80 font-semibold'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/50'
+                ? 'bg-[#0D1117] text-[#E6EDF3] border-t-2 border-t-[#D29922] border-x border-[#30363D]'
+                : 'text-[#9DA7B3] hover:text-[#E6EDF3] hover:bg-[#21262D]'
             }`}
           >
-            <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+            <AlertTriangle className="w-3.5 h-3.5 text-[#D29922]" />
             <span>Stderr</span>
             {displayStderr && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">
+              <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[#261C14] text-[#D29922] border border-[#D29922]/40">
                 !
               </span>
             )}
@@ -165,14 +165,14 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
             onClick={() => setActiveTab('compiler')}
             className={`flex items-center gap-1.5 px-3 h-full rounded-t text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'compiler'
-                ? 'bg-[#10141e] text-slate-100 border-t-2 border-t-rose-500 border-x border-slate-800/80 font-semibold'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/50'
+                ? 'bg-[#0D1117] text-[#E6EDF3] border-t-2 border-t-[#F85149] border-x border-[#30363D]'
+                : 'text-[#9DA7B3] hover:text-[#E6EDF3] hover:bg-[#21262D]'
             }`}
           >
-            <FileWarning className="w-3.5 h-3.5 text-rose-400" />
+            <FileWarning className="w-3.5 h-3.5 text-[#F85149]" />
             <span>Compiler Diagnostics</span>
             {compilerOutput && (
-              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">
+              <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[#2D1B1F] text-[#F85149] border border-[#F85149]/40">
                 1
               </span>
             )}
@@ -183,11 +183,11 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
             onClick={() => setActiveTab('metrics')}
             className={`flex items-center gap-1.5 px-3 h-full rounded-t text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'metrics'
-                ? 'bg-[#10141e] text-slate-100 border-t-2 border-t-cyan-500 border-x border-slate-800/80 font-semibold'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/50'
+                ? 'bg-[#0D1117] text-[#E6EDF3] border-t-2 border-t-[#2F81F7] border-x border-[#30363D]'
+                : 'text-[#9DA7B3] hover:text-[#E6EDF3] hover:bg-[#21262D]'
             }`}
           >
-            <Activity className="w-3.5 h-3.5 text-cyan-400" />
+            <Activity className="w-3.5 h-3.5 text-[#9DA7B3]" />
             <span>Telemetry</span>
           </button>
 
@@ -196,11 +196,11 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
             onClick={() => setActiveTab('ai')}
             className={`flex items-center gap-1.5 px-3 h-full rounded-t text-xs font-medium transition-colors cursor-pointer ${
               activeTab === 'ai'
-                ? 'bg-[#10141e] text-slate-100 border-t-2 border-t-violet-500 border-x border-slate-800/80 font-semibold'
-                : 'text-slate-400 hover:text-violet-300 hover:bg-slate-900/50'
+                ? 'bg-[#0D1117] text-[#E6EDF3] border-t-2 border-t-[#2F81F7] border-x border-[#30363D]'
+                : 'text-[#9DA7B3] hover:text-[#E6EDF3] hover:bg-[#21262D]'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5 text-violet-400" />
+            <Sparkles className="w-3.5 h-3.5 text-[#2F81F7]" />
             <span>AI Explainer</span>
           </button>
         </div>
@@ -209,14 +209,14 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
         <div className="flex items-center gap-1 py-1 shrink-0">
           <button
             onClick={handleCopy}
-            className="flex items-center gap-1 h-6 px-2 text-slate-400 hover:text-slate-200 rounded hover:bg-slate-800 transition-colors cursor-pointer text-xs"
+            className="flex items-center gap-1 h-6 px-2 text-[#9DA7B3] hover:text-[#E6EDF3] rounded hover:bg-[#21262D] transition-colors cursor-pointer text-xs"
             title="Copy current tab content"
             aria-label="Copy Output"
           >
             {isCopied ? (
               <>
-                <Check className="w-3 h-3 text-emerald-400" />
-                <span className="text-[11px] text-emerald-400">Copied</span>
+                <Check className="w-3 h-3 text-[#3FB950]" />
+                <span className="text-[11px] text-[#3FB950]">Copied</span>
               </>
             ) : (
               <>
@@ -228,7 +228,7 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
 
           <button
             onClick={onClear}
-            className="flex items-center gap-1 h-6 px-2 text-slate-400 hover:text-slate-200 rounded hover:bg-slate-800 transition-colors cursor-pointer text-xs"
+            className="flex items-center gap-1 h-6 px-2 text-[#9DA7B3] hover:text-[#E6EDF3] rounded hover:bg-[#21262D] transition-colors cursor-pointer text-xs"
             title="Clear console output"
             aria-label="Clear Console"
           >
@@ -239,7 +239,7 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
       </div>
 
       {/* Main Console Content View */}
-      <div className="flex-1 p-3.5 overflow-y-auto font-mono text-xs select-text bg-[#0e131d]">
+      <div className="flex-1 p-3.5 overflow-y-auto font-mono text-xs select-text bg-[#0D1117]">
         {/* 1. STDOUT */}
         {activeTab === 'output' && (
           <div>
@@ -303,44 +303,44 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
         {activeTab === 'metrics' && (
           <div className="space-y-3 font-sans">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <div className="p-2.5 rounded-lg bg-[#121824] border border-slate-800">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[11px] mb-1">
-                  <Clock className="w-3.5 h-3.5 text-indigo-400" />
+              <div className="p-2.5 rounded bg-[#161B22] border border-[#30363D]">
+                <div className="flex items-center gap-1.5 text-[#9DA7B3] text-[11px] mb-1 font-mono">
+                  <Clock className="w-3.5 h-3.5 text-[#2F81F7]" />
                   <span>Execution Time</span>
                 </div>
-                <div className="text-sm font-bold text-white font-mono">
+                <div className="text-sm font-semibold text-[#E6EDF3] font-mono">
                   {metrics ? `${metrics.executionTimeMs} ms` : '—'}
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-[#121824] border border-slate-800">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[11px] mb-1">
-                  <HardDrive className="w-3.5 h-3.5 text-cyan-400" />
+              <div className="p-2.5 rounded bg-[#161B22] border border-[#30363D]">
+                <div className="flex items-center gap-1.5 text-[#9DA7B3] text-[11px] mb-1 font-mono">
+                  <HardDrive className="w-3.5 h-3.5 text-[#2F81F7]" />
                   <span>Memory Usage</span>
                 </div>
-                <div className="text-sm font-bold text-white font-mono">
+                <div className="text-sm font-semibold text-[#E6EDF3] font-mono">
                   {metrics
                     ? `${(metrics.memoryUsedBytes / (1024 * 1024)).toFixed(2)} MB`
                     : '—'}
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-[#121824] border border-slate-800">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[11px] mb-1">
-                  <Hash className="w-3.5 h-3.5 text-emerald-400" />
+              <div className="p-2.5 rounded bg-[#161B22] border border-[#30363D]">
+                <div className="flex items-center gap-1.5 text-[#9DA7B3] text-[11px] mb-1 font-mono">
+                  <Hash className="w-3.5 h-3.5 text-[#3FB950]" />
                   <span>Exit Code</span>
                 </div>
-                <div className="text-sm font-bold text-white font-mono">
+                <div className="text-sm font-semibold text-[#E6EDF3] font-mono">
                   {metrics !== undefined ? metrics.exitCode : '—'}
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-[#121824] border border-slate-800">
-                <div className="flex items-center gap-1.5 text-slate-400 text-[11px] mb-1">
-                  <Cpu className="w-3.5 h-3.5 text-amber-400" />
+              <div className="p-2.5 rounded bg-[#161B22] border border-[#30363D]">
+                <div className="flex items-center gap-1.5 text-[#9DA7B3] text-[11px] mb-1 font-mono">
+                  <Cpu className="w-3.5 h-3.5 text-[#D29922]" />
                   <span>Sandbox Engine</span>
                 </div>
-                <div className="text-xs font-semibold text-amber-300">
+                <div className="text-xs font-semibold text-[#D29922] font-mono">
                   {result?.isSimulation ? 'Mock (Simulated)' : 'Spring Boot Sandbox'}
                 </div>
               </div>
@@ -348,18 +348,18 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
 
             {/* Submission Tracking Details */}
             {result?.submissionId && (
-              <div className="p-3 rounded-lg bg-[#121824] border border-slate-800 text-[11px] text-slate-400 space-y-1.5">
+              <div className="p-3 rounded bg-[#161B22] border border-[#30363D] text-[11px] text-[#9DA7B3] space-y-1.5 font-mono">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Submission Tracking ID:</span>
-                  <span className="font-mono text-slate-300 font-semibold">{result.submissionId}</span>
+                  <span className="text-[#9DA7B3]">Submission Tracking ID:</span>
+                  <span className="text-[#E6EDF3] font-semibold">{result.submissionId}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Completed At:</span>
-                  <span className="font-mono text-slate-300">{result.completedAt}</span>
+                  <span className="text-[#9DA7B3]">Completed At:</span>
+                  <span className="text-[#E6EDF3]">{result.completedAt}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Container Isolation:</span>
-                  <span className="text-emerald-400 font-medium">
+                  <span className="text-[#9DA7B3]">Container Isolation:</span>
+                  <span className="text-[#3FB950] font-medium">
                     {result.metrics?.sandboxed ? 'Enforced Linux Container' : 'Development Virtual Sandbox'}
                   </span>
                 </div>
@@ -372,25 +372,24 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
         {activeTab === 'ai' && (
           <div className="space-y-3 font-sans">
             {/* Privacy Notice Banner */}
-            <div className="p-3 rounded-lg bg-[#121824] border border-slate-800 text-xs space-y-2">
-              <div className="flex items-center gap-2 text-indigo-400 font-semibold">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>Privacy-First AI Architecture</span>
+            <div className="p-3 rounded bg-[#161B22] border border-[#30363D] text-xs space-y-2">
+              <div className="flex items-center gap-2 text-[#E6EDF3] font-medium">
+                <ShieldCheck className="w-4 h-4 text-[#3FB950]" />
+                <span>Privacy-First Code Analysis</span>
               </div>
-              <p className="text-slate-400 text-[11px] leading-relaxed">
-                By default, code is analyzed locally on this system using syntax patterns and heuristics without
-                transmitting your code to third parties.
+              <p className="text-[#9DA7B3] text-[11px] leading-relaxed">
+                By default, code is analyzed locally using structural heuristics without transmitting code to external services.
               </p>
 
-              <label className="flex items-center gap-2 pt-1 text-slate-300 cursor-pointer select-none">
+              <label className="flex items-center gap-2 pt-1 text-[#E6EDF3] cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={allowExternalAi}
                   onChange={(e) => setAllowExternalAi(e.target.checked)}
-                  className="w-3.5 h-3.5 accent-indigo-500 rounded cursor-pointer"
+                  className="w-3.5 h-3.5 accent-[#2F81F7] rounded cursor-pointer"
                 />
-                <span className="text-[11px] text-slate-300">
-                  Allow sending code to configured external LLM provider (Groq)
+                <span className="text-[11px] text-[#9DA7B3]">
+                  Allow sending code to configured external LLM provider (Groq hosted inference)
                 </span>
               </label>
             </div>
@@ -399,62 +398,62 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
             <button
               onClick={handleFetchAiExplanation}
               disabled={isAiLoading}
-              className="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 disabled:opacity-50 text-white rounded-lg text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
+              className="w-full py-2 px-3 bg-[#2F81F7] hover:bg-[#388BFD] active:bg-[#1F6FEB] disabled:opacity-50 text-white rounded text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-none"
             >
               {isAiLoading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-white" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
                   <span>
                     {allowExternalAi ? 'Querying Groq Cloud LLM...' : 'Analyzing Code Patterns Locally...'}
                   </span>
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4" />
+                  <Sparkles className="w-3.5 h-3.5" />
                   <span>Explain Code & Diagnostics</span>
                 </>
               )}
             </button>
 
             {aiError && (
-              <div className="p-3 rounded-lg bg-rose-950/40 border border-rose-800/80 text-rose-300 text-xs">
+              <div className="p-3 rounded bg-[#2D1B1F] border border-[#F85149]/40 text-[#F85149] text-xs">
                 {aiError}
               </div>
             )}
 
             {aiResponse && (
-              <div className="p-3.5 bg-[#121824] rounded-lg border border-slate-800 space-y-3 text-xs">
+              <div className="p-3.5 bg-[#161B22] rounded border border-[#30363D] space-y-3 text-xs">
                 {/* Active Provider Badge */}
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-slate-500">Analysis Result</span>
+                  <span className="text-[10px] uppercase font-mono tracking-wider text-[#9DA7B3]">Analysis Result</span>
                   {aiResponse.providerName?.toLowerCase().includes('groq') ? (
-                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-950/60 border border-violet-700/60 text-violet-300 text-[10px] font-semibold">
+                    <span className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#21262D] border border-[#30363D] text-[#2F81F7] text-[10px] font-mono">
                       <Globe className="w-2.5 h-2.5" />
-                      ⚡ Groq AI (LLM)
+                      Groq AI
                     </span>
                   ) : (
-                    <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-700/60 text-emerald-300 text-[10px] font-semibold">
+                    <span className="flex items-center gap-1 px-2 py-0.5 rounded bg-[#21262D] border border-[#30363D] text-[#3FB950] text-[10px] font-mono">
                       <CpuLocal className="w-2.5 h-2.5" />
-                      🔧 Local Heuristic Engine
+                      Local Pattern Engine
                     </span>
                   )}
                 </div>
 
                 {/* Summary */}
                 <div>
-                  <h4 className="text-[11px] font-bold uppercase tracking-wider text-indigo-400 mb-1 flex items-center gap-1.5">
+                  <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#9DA7B3] mb-1 font-mono">
                     Summary
                   </h4>
-                  <p className="text-slate-200 leading-relaxed font-sans">{aiResponse.summary}</p>
+                  <p className="text-[#E6EDF3] leading-relaxed font-sans">{aiResponse.summary}</p>
                 </div>
 
                 {/* Complexity Estimate */}
                 {aiResponse.complexityEstimate && (
                   <div>
-                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-1">
+                    <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#9DA7B3] mb-1 font-mono">
                       Estimated Complexity
                     </h4>
-                    <span className="px-2 py-0.5 rounded bg-cyan-950/70 border border-cyan-800/80 text-cyan-300 font-mono text-[11px]">
+                    <span className="px-2 py-0.5 rounded bg-[#0D1117] border border-[#30363D] text-[#2F81F7] font-mono text-[11px]">
                       {aiResponse.complexityEstimate}
                     </span>
                   </div>
@@ -463,11 +462,11 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
                 {/* Suggested Fixes / Logic Highlights */}
                 {aiResponse.suggestedFixes && aiResponse.suggestedFixes.length > 0 && (
                   <div>
-                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-1 flex items-center gap-1.5">
-                      <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
+                    <h4 className="text-[11px] font-semibold uppercase tracking-wider text-[#9DA7B3] mb-1 font-mono flex items-center gap-1.5">
+                      <Lightbulb className="w-3.5 h-3.5 text-[#D29922]" />
                       Key Insights & Suggestions
                     </h4>
-                    <ul className="list-disc list-inside space-y-1 text-slate-300 pl-1 font-sans">
+                    <ul className="list-disc list-inside space-y-1 text-[#E6EDF3] pl-1 font-sans">
                       {aiResponse.suggestedFixes.map((fix, idx) => (
                         <li key={idx} className="leading-relaxed">{fix}</li>
                       ))}
@@ -475,7 +474,7 @@ export const OutputConsole: React.FC<OutputConsoleProps> = ({
                   </div>
                 )}
 
-                <div className="pt-2 border-t border-slate-800/80 text-[10px] text-slate-500 font-mono">
+                <div className="pt-2 border-t border-[#30363D] text-[10px] text-[#9DA7B3] font-mono">
                   Engine: {aiResponse.providerName || 'Local Pattern Engine'}
                 </div>
               </div>

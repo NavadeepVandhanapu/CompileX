@@ -44,66 +44,64 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigate,
 }) => {
   return (
-    <header className="h-12 bg-[#0c1017] border-b border-slate-800/80 text-slate-200 px-3.5 flex items-center justify-between gap-3 select-none shrink-0 z-30">
+    <header className="h-12 bg-[#161B22] border-b border-[#30363D] text-[#E6EDF3] px-3.5 flex items-center justify-between gap-3 select-none shrink-0 z-30 font-sans">
       {/* Brand Identity */}
       <div className="flex items-center gap-2.5 min-w-0">
         <button
           onClick={() => onNavigate?.('/')}
-          className="flex items-center gap-2.5 hover:opacity-90 transition-opacity cursor-pointer text-left"
+          className="flex items-center gap-2 text-[#E6EDF3] hover:text-white transition-colors cursor-pointer text-left"
           title="Back to Landing Page"
         >
-          <div className="w-7 h-7 rounded-md bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-xs border border-indigo-400/30 shrink-0">
-            <Terminal className="w-4 h-4 text-white" />
+          <div className="w-6 h-6 rounded bg-[#21262D] border border-[#30363D] flex items-center justify-center text-[#2F81F7] shrink-0">
+            <Terminal className="w-3.5 h-3.5" />
           </div>
           <div className="flex items-center gap-2 min-w-0">
-            <span className="text-sm font-semibold tracking-tight text-white flex items-center gap-1.5 whitespace-nowrap">
-              CloudCompile
-            </span>
-            <span className="text-[10px] font-mono font-medium uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 border border-slate-700/60 hidden sm:inline-block">
-              IEEE Cloud
+            <span className="text-sm font-semibold tracking-tight">CloudCompile</span>
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#21262D] text-[#9DA7B3] border border-[#30363D] hidden sm:inline-block">
+              Workspace
             </span>
           </div>
         </button>
       </div>
 
-      {/* Center Navigation Tabs: Code Studio | DSA Visualizer | Trace Stepper */}
-      <nav aria-label="Primary Navigation" className="flex items-center bg-[#131924] p-0.5 rounded-lg border border-slate-800/90 text-xs">
+      {/* Center Navigation Tabs */}
+      <nav aria-label="Primary Navigation" className="flex items-center bg-[#0D1117] p-0.5 rounded border border-[#30363D] text-xs">
         <button
           onClick={() => onSelectTab('editor')}
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-md font-medium transition-all duration-150 cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-1 rounded text-xs transition-colors cursor-pointer ${
             activeTab === 'editor'
-              ? 'bg-slate-800 text-white shadow-xs border border-slate-700/70 font-semibold'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'bg-[#21262D] text-[#E6EDF3] border border-[#30363D] font-medium'
+              : 'text-[#9DA7B3] hover:text-[#E6EDF3] hover:bg-[#161B22]'
           }`}
           aria-label="Code Studio Tab"
         >
-          <Code2 className="w-3.5 h-3.5 text-indigo-400" />
+          <Code2 className="w-3.5 h-3.5 text-[#2F81F7]" />
           <span>Code Studio</span>
         </button>
 
         <button
           onClick={() => onSelectTab('dsa')}
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-md font-medium transition-all duration-150 cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-1 rounded text-xs transition-colors cursor-pointer ${
             activeTab === 'dsa'
-              ? 'bg-slate-800 text-white shadow-xs border border-slate-700/70 font-semibold'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'bg-[#21262D] text-[#E6EDF3] border border-[#30363D] font-medium'
+              : 'text-[#9DA7B3] hover:text-[#E6EDF3] hover:bg-[#161B22]'
           }`}
           aria-label="DSA Visualizer Tab"
         >
-          <BarChart2 className="w-3.5 h-3.5 text-cyan-400" />
+          <BarChart2 className="w-3.5 h-3.5 text-[#9DA7B3]" />
           <span>DSA Visualizer</span>
         </button>
 
         <button
           onClick={() => onSelectTab('trace')}
-          className={`flex items-center gap-1.5 px-3 py-1 rounded-md font-medium transition-all duration-150 cursor-pointer ${
+          className={`flex items-center gap-1.5 px-3 py-1 rounded text-xs transition-colors cursor-pointer ${
             activeTab === 'trace'
-              ? 'bg-slate-800 text-white shadow-xs border border-slate-700/70 font-semibold'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              ? 'bg-[#21262D] text-[#E6EDF3] border border-[#30363D] font-medium'
+              : 'text-[#9DA7B3] hover:text-[#E6EDF3] hover:bg-[#161B22]'
           }`}
           aria-label="Execution Tracing Tab"
         >
-          <Layers className="w-3.5 h-3.5 text-violet-400" />
+          <Layers className="w-3.5 h-3.5 text-[#9DA7B3]" />
           <span>Execution Tracing</span>
         </button>
       </nav>
@@ -113,11 +111,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Real API vs Simulation Toggle */}
         <button
           onClick={onToggleApiMode}
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors cursor-pointer ${
-            useRealApi
-              ? 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300 hover:bg-emerald-950/60'
-              : 'bg-amber-950/40 border-amber-500/30 text-amber-300 hover:bg-amber-950/60'
-          }`}
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono bg-[#161B22] border border-[#30363D] text-[#9DA7B3] hover:text-[#E6EDF3] transition-colors cursor-pointer"
           title={
             useRealApi
               ? 'Connected to live Spring Boot API + RabbitMQ + Docker sandbox (Click to switch to simulation)'
@@ -126,22 +120,24 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <span
             className={`w-1.5 h-1.5 rounded-full ${
-              useRealApi ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
+              useRealApi ? 'bg-[#3FB950]' : 'bg-[#D29922]'
             }`}
           />
-          <Cpu className="w-3 h-3 text-slate-400" />
-          <span className="hidden lg:inline text-slate-400">Engine:</span>
-          <span className="font-medium">{useRealApi ? 'Live API' : 'Simulation'}</span>
+          <Cpu className="w-3 h-3 text-[#9DA7B3]" />
+          <span className="hidden lg:inline text-[#9DA7B3]">Engine:</span>
+          <span className={`font-medium ${useRealApi ? 'text-[#3FB950]' : 'text-[#D29922]'}`}>
+            {useRealApi ? 'Live API' : 'Simulation'}
+          </span>
         </button>
 
         {/* Saved Programs */}
         {currentUser && (
           <button
             onClick={onOpenSavedPrograms}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-900/80 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium bg-[#161B22] border border-[#30363D] text-[#9DA7B3] hover:text-[#E6EDF3] hover:bg-[#21262D] transition-colors cursor-pointer"
             title="Saved Programs"
           >
-            <Bookmark className="w-3.5 h-3.5 text-indigo-400" />
+            <Bookmark className="w-3.5 h-3.5 text-[#9DA7B3]" />
             <span className="hidden sm:inline">Saved</span>
           </button>
         )}
@@ -149,17 +145,17 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* History Toggle Button */}
         <button
           onClick={onToggleHistory}
-          className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors border cursor-pointer ${
+          className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium transition-colors border cursor-pointer ${
             isHistoryOpen
-              ? 'bg-indigo-950/50 border-indigo-500/40 text-indigo-300'
-              : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:bg-slate-800/60 hover:text-white hover:border-slate-700'
+              ? 'bg-[#21262D] border-[#30363D] text-[#E6EDF3]'
+              : 'bg-[#161B22] border-[#30363D] text-[#9DA7B3] hover:text-[#E6EDF3] hover:bg-[#21262D]'
           }`}
           title="Toggle Submission History"
         >
-          <History className="w-3.5 h-3.5 text-slate-400" />
+          <History className="w-3.5 h-3.5 text-[#9DA7B3]" />
           <span className="hidden sm:inline">History</span>
           {historyCount > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+            <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[#21262D] text-[#9DA7B3] border border-[#30363D]">
               {historyCount}
             </span>
           )}
@@ -167,13 +163,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Auth / Profile Button */}
         {currentUser ? (
-          <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
-            <span className="text-xs font-medium text-slate-300 hidden xl:inline font-mono">
+          <div className="flex items-center gap-2 pl-2 border-l border-[#30363D]">
+            <span className="text-xs font-mono text-[#9DA7B3] hidden xl:inline">
               {currentUser.username}
             </span>
             <button
               onClick={onLogout}
-              className="p-1 rounded-md text-slate-400 hover:text-rose-400 hover:bg-slate-800 border border-transparent hover:border-slate-700 transition-colors cursor-pointer"
+              className="p-1 rounded text-[#9DA7B3] hover:text-[#F85149] hover:bg-[#21262D] transition-colors cursor-pointer"
               title="Sign Out"
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -188,7 +184,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onOpenAuth()
               }
             }}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-all cursor-pointer"
+            className="flex items-center gap-1.5 px-3 py-1 rounded text-xs font-medium bg-[#2F81F7] hover:bg-[#388BFD] text-white transition-colors cursor-pointer shadow-none"
           >
             <UserIcon className="w-3.5 h-3.5" />
             <span>Sign In</span>
@@ -198,4 +194,3 @@ export const Navbar: React.FC<NavbarProps> = ({
     </header>
   )
 }
-

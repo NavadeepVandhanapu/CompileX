@@ -20,10 +20,10 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className = ''
   if (!status) {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-900/80 text-slate-400 border border-slate-800 ${className}`}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#0D1117] text-[#A4B0C0] border border-[#2A3644] ${className}`}
         data-testid="status-badge-idle"
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
+        <span className="w-1.5 h-1.5 rounded-full bg-[#484F58]" />
         Idle
       </span>
     )
@@ -33,83 +33,84 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, className = ''
     case 'QUEUED':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-950/40 text-amber-300 border border-amber-500/30 ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#261C14] text-[#D9A441] border border-[#D9A441]/40 ${className}`}
           data-testid="status-badge-queued"
         >
-          <Clock className="w-3 h-3 text-amber-400 animate-pulse" />
+          <Clock className="w-3 h-3 text-[#D9A441] animate-pulse" />
           Queued
         </span>
       )
     case 'RUNNING':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sky-950/40 text-sky-300 border border-sky-500/30 ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#142338] text-[#4C8DFF] border border-[#4C8DFF]/40 ${className}`}
           data-testid="status-badge-running"
         >
-          <Loader2 className="w-3 h-3 text-sky-400 animate-spin" />
+          <Loader2 className="w-3 h-3 text-[#4C8DFF] animate-spin" />
           Running
         </span>
       )
     case 'ACCEPTED':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-950/40 text-emerald-300 border border-emerald-500/30 ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#132B1C] text-[#3FB950] border border-[#3FB950]/40 ${className}`}
           data-testid="status-badge-accepted"
         >
-          <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+          <CheckCircle2 className="w-3 h-3 text-[#3FB950]" />
           Accepted (0)
         </span>
       )
     case 'COMPILATION_ERROR':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-950/40 text-rose-300 border border-rose-500/30 ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#2D1B1F] text-[#F85149] border border-[#F85149]/40 ${className}`}
           data-testid="status-badge-compilation-error"
         >
-          <XCircle className="w-3 h-3 text-rose-400" />
+          <XCircle className="w-3 h-3 text-[#F85149]" />
           Compilation Error
         </span>
       )
     case 'RUNTIME_ERROR':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-orange-950/40 text-orange-300 border border-orange-500/30 ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#2D1B1F] text-[#F85149] border border-[#F85149]/40 ${className}`}
           data-testid="status-badge-runtime-error"
         >
-          <AlertTriangle className="w-3 h-3 text-orange-400" />
+          <AlertTriangle className="w-3 h-3 text-[#F85149]" />
           Runtime Error
         </span>
       )
     case 'TIMEOUT':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-purple-950/40 text-purple-300 border border-purple-500/30 ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#261C14] text-[#D9A441] border border-[#D9A441]/40 ${className}`}
           data-testid="status-badge-timeout"
         >
-          <TimerOff className="w-3 h-3 text-purple-400" />
+          <TimerOff className="w-3 h-3 text-[#D9A441]" />
           Time Limit Exceeded
         </span>
       )
     case 'RESOURCE_LIMIT_EXCEEDED':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-pink-950/40 text-pink-300 border border-pink-500/30 ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#261C14] text-[#D9A441] border border-[#D9A441]/40 ${className}`}
           data-testid="status-badge-resource-limit"
         >
-          <Flame className="w-3 h-3 text-pink-400" />
+          <Flame className="w-3 h-3 text-[#D9A441]" />
           Resource Limit Exceeded
         </span>
       )
     case 'INFRASTRUCTURE_ERROR':
       return (
         <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-red-950/40 text-red-300 border border-red-500/30 ${className}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono bg-[#2D1B1F] text-[#F85149] border border-[#F85149]/40 ${className}`}
           data-testid="status-badge-infrastructure-error"
         >
-          <AlertOctagon className="w-3 h-3 text-red-400" />
+          <AlertOctagon className="w-3 h-3 text-[#F85149]" />
           Infrastructure / Aborted
         </span>
       )
+    default:
+      return null
   }
 }
-

@@ -49,38 +49,38 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
-      <div className="relative w-full max-w-md bg-[#0c1017] border border-slate-800 rounded-xl shadow-2xl p-6 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 font-sans">
+      <div className="relative w-full max-w-sm bg-[#161B22] border border-[#30363D] rounded-md shadow-2xl p-6 overflow-hidden">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-200 p-1.5 rounded-md hover:bg-slate-800/60 transition-colors cursor-pointer"
+          className="absolute top-4 right-4 text-[#9DA7B3] hover:text-[#E6EDF3] p-1.5 rounded hover:bg-[#21262D] transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Modal Title & Tab Switch */}
         <div className="mb-5">
-          <h2 className="text-lg font-semibold text-slate-100 mb-1.5">
+          <h2 className="text-base font-semibold text-[#E6EDF3] mb-1">
             {isRegister ? 'Create Your Account' : 'Welcome to CloudCompile'}
           </h2>
-          <p className="text-xs text-slate-400 mb-4 leading-relaxed">
+          <p className="text-xs text-[#9DA7B3] mb-3 leading-relaxed">
             {isRegister
-              ? 'Register to save code snippets, view execution history, and sync across sessions.'
+              ? 'Register to save code snippets and retain execution history.'
               : 'Sign in to access your saved programs and execution history.'}
           </p>
 
-          <div className="flex border-b border-slate-800/80">
+          <div className="flex border-b border-[#30363D]">
             <button
               type="button"
               onClick={() => {
                 setIsRegister(false)
                 setError(null)
               }}
-              className={`pb-2 text-xs font-semibold px-4 border-b-2 transition-colors cursor-pointer ${
+              className={`pb-2 text-xs font-medium px-3 border-b-2 transition-colors cursor-pointer ${
                 !isRegister
-                  ? 'border-indigo-500 text-indigo-400'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
+                  ? 'border-[#2F81F7] text-[#2F81F7]'
+                  : 'border-transparent text-[#9DA7B3] hover:text-[#E6EDF3]'
               }`}
             >
               Sign In
@@ -91,10 +91,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
                 setIsRegister(true)
                 setError(null)
               }}
-              className={`pb-2 text-xs font-semibold px-4 border-b-2 transition-colors cursor-pointer ${
+              className={`pb-2 text-xs font-medium px-3 border-b-2 transition-colors cursor-pointer ${
                 isRegister
-                  ? 'border-indigo-500 text-indigo-400'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
+                  ? 'border-[#2F81F7] text-[#2F81F7]'
+                  : 'border-transparent text-[#9DA7B3] hover:text-[#E6EDF3]'
               }`}
             >
               Register
@@ -104,58 +104,57 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
 
         {/* Error Alert */}
         {error && (
-          <div className="flex items-start gap-2 bg-rose-950/40 border border-rose-800/80 text-rose-300 text-xs p-3 rounded-lg mb-4">
-            <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
+          <div className="flex items-start gap-2 bg-[#2D1B1F] border border-[#F85149]/40 text-[#F85149] text-xs p-2.5 rounded mb-3">
+            <AlertCircle className="w-4 h-4 shrink-0 text-[#F85149] mt-0.5" />
             <span>{error}</span>
           </div>
         )}
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
+        <form onSubmit={handleSubmit} className="space-y-3 text-xs">
           <div>
-            <label className="block text-slate-300 font-medium mb-1">Username</label>
+            <label className="block text-[#E6EDF3] font-medium mb-1">Username</label>
             <div className="relative">
-              <User className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+              <User className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-[#9DA7B3]" />
               <input
                 type="text"
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="developer123"
-                className="w-full bg-[#10141e] border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500 font-sans"
+                className="w-full bg-[#0D1117] border border-[#30363D] rounded pl-8 pr-3 py-1.5 text-xs text-[#E6EDF3] placeholder:text-[#484F58] focus:outline-none focus:border-[#2F81F7] font-sans"
               />
             </div>
           </div>
 
           {isRegister && (
             <div>
-              <label className="block text-slate-300 font-medium mb-1">Email</label>
+              <label className="block text-[#E6EDF3] font-medium mb-1">Email</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+                <Mail className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-[#9DA7B3]" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="dev@cloudcompile.com"
-                  className="w-full bg-[#10141e] border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500 font-sans"
+                  className="w-full bg-[#0D1117] border border-[#30363D] rounded pl-8 pr-3 py-1.5 text-xs text-[#E6EDF3] placeholder:text-[#484F58] focus:outline-none focus:border-[#2F81F7] font-sans"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-slate-300 font-medium mb-1">Password</label>
+            <label className="block text-[#E6EDF3] font-medium mb-1">Password</label>
             <div className="relative">
-              <Lock className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+              <Lock className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-[#9DA7B3]" />
               <input
                 type="password"
                 required
-                minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full bg-[#10141e] border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500 font-sans"
+                className="w-full bg-[#0D1117] border border-[#30363D] rounded pl-8 pr-3 py-1.5 text-xs text-[#E6EDF3] placeholder:text-[#484F58] focus:outline-none focus:border-[#2F81F7] font-sans"
               />
             </div>
           </div>
@@ -163,12 +162,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full mt-2 py-2 px-4 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 disabled:bg-indigo-600/50 text-white font-semibold rounded-lg flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
+            className="w-full mt-2 py-2 px-3 bg-[#2F81F7] hover:bg-[#388BFD] active:bg-[#1F6FEB] disabled:opacity-50 text-white rounded text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-none"
           >
             {isLoading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Processing...</span>
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
+                <span>{isRegister ? 'Creating Account...' : 'Signing In...'}</span>
               </>
             ) : (
               <span>{isRegister ? 'Create Account' : 'Sign In'}</span>

@@ -36,22 +36,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onNavigate }) =
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#0a0d14] text-slate-100 flex flex-col justify-between overflow-y-auto overflow-x-hidden select-none">
+    <div className="min-h-screen w-full bg-[#0D1117] text-[#E6EDF3] flex flex-col justify-between overflow-y-auto overflow-x-hidden select-none font-sans">
       {/* Top Simple Header */}
-      <header className="h-14 px-6 flex items-center justify-between border-b border-slate-800/80 bg-[#0c1017]">
+      <header className="h-14 px-6 flex items-center justify-between border-b border-[#30363D] bg-[#161B22]">
         <button
           onClick={() => onNavigate('/')}
-          className="flex items-center gap-2.5 text-white hover:opacity-90 transition-opacity cursor-pointer"
+          className="flex items-center gap-2.5 text-[#E6EDF3] hover:text-white cursor-pointer"
         >
-          <div className="w-7 h-7 rounded-md bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-xs border border-indigo-400/30">
-            <Terminal className="w-4 h-4 text-white" />
+          <div className="w-6 h-6 rounded bg-[#21262D] border border-[#30363D] flex items-center justify-center text-[#2F81F7]">
+            <Terminal className="w-3.5 h-3.5" />
           </div>
-          <span className="text-base font-semibold tracking-tight">CloudCompile</span>
+          <span className="text-sm font-semibold tracking-tight">CloudCompile</span>
         </button>
 
         <button
           onClick={() => onNavigate('/ide')}
-          className="text-xs text-slate-400 hover:text-slate-200 transition-colors flex items-center gap-1 cursor-pointer"
+          className="text-xs text-[#9DA7B3] hover:text-[#E6EDF3] transition-colors flex items-center gap-1 cursor-pointer font-mono"
         >
           <span>Skip to IDE</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -60,56 +60,56 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onNavigate }) =
 
       {/* Main Login Card */}
       <main className="flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-[#0c1017] border border-slate-800/80 rounded-xl shadow-2xl p-7">
-          <div className="mb-6 text-center">
-            <h1 className="text-xl font-bold text-white mb-1.5">Welcome Back</h1>
-            <p className="text-xs text-slate-400">
-              Sign in to your CloudCompile account to access saved programs and execution history.
+        <div className="w-full max-w-sm bg-[#161B22] border border-[#30363D] rounded-md p-6">
+          <div className="mb-5 text-center">
+            <h1 className="text-lg font-semibold text-[#E6EDF3] mb-1">Welcome Back</h1>
+            <p className="text-xs text-[#9DA7B3]">
+              Sign in to your account to access your saved programs and execution history.
             </p>
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 bg-rose-950/40 border border-rose-800/80 text-rose-300 text-xs p-3 rounded-lg mb-5">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
+            <div className="flex items-start gap-2 bg-[#2D1B1F] border border-[#F85149]/40 text-[#F85149] text-xs p-2.5 rounded mb-4">
+              <AlertCircle className="w-4 h-4 shrink-0 text-[#F85149] mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
             <div>
-              <label className="block text-slate-300 font-medium mb-1.5">Username or Email</label>
+              <label className="block text-[#E6EDF3] font-medium mb-1">Username or Email</label>
               <div className="relative">
-                <User className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+                <User className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-[#9DA7B3]" />
                 <input
                   type="text"
                   required
                   value={usernameOrEmail}
                   onChange={(e) => setUsernameOrEmail(e.target.value)}
                   placeholder="developer or dev@example.com"
-                  className="w-full bg-[#10141e] border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-slate-200 focus:outline-none focus:border-indigo-500 font-sans"
+                  className="w-full bg-[#0D1117] border border-[#30363D] rounded pl-8 pr-3 py-1.5 text-xs text-[#E6EDF3] placeholder:text-[#484F58] focus:outline-none focus:border-[#2F81F7] font-sans"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-slate-300 font-medium mb-1.5">Password</label>
+              <label className="block text-[#E6EDF3] font-medium mb-1">Password</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+                <Lock className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-[#9DA7B3]" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full bg-[#10141e] border border-slate-800 rounded-lg pl-9 pr-10 py-2 text-slate-200 focus:outline-none focus:border-indigo-500 font-sans"
+                  className="w-full bg-[#0D1117] border border-[#30363D] rounded pl-8 pr-9 py-1.5 text-xs text-[#E6EDF3] placeholder:text-[#484F58] focus:outline-none focus:border-[#2F81F7] font-sans"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-2.5 text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
+                  className="absolute right-2.5 top-2.5 text-[#9DA7B3] hover:text-[#E6EDF3] transition-colors cursor-pointer"
                   title={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </div>
@@ -117,11 +117,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onNavigate }) =
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full mt-2 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 disabled:opacity-50 text-white font-semibold rounded-lg flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
+              className="w-full mt-2 py-2 px-3 bg-[#2F81F7] hover:bg-[#388BFD] active:bg-[#1F6FEB] disabled:opacity-50 text-white font-medium rounded text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-none"
             >
               {isLoading ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-white" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
                   <span>Signing In...</span>
                 </>
               ) : (
@@ -130,11 +130,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onNavigate }) =
             </button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-slate-800/80 text-center text-xs text-slate-400">
+          <div className="mt-5 pt-4 border-t border-[#30363D] text-center text-xs text-[#9DA7B3]">
             <span>Don't have an account? </span>
             <button
               onClick={() => onNavigate('/signup')}
-              className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors cursor-pointer"
+              className="text-[#2F81F7] hover:underline font-medium cursor-pointer"
             >
               Create Account
             </button>
@@ -143,8 +143,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onNavigate }) =
       </main>
 
       {/* Simple Footer */}
-      <footer className="h-12 flex items-center justify-center text-[11px] text-slate-600 font-mono border-t border-slate-800/60">
-        CloudCompile — Online Compiler & Visual Learning Platform
+      <footer className="h-10 border-t border-[#30363D] px-6 flex items-center justify-between text-[11px] text-[#9DA7B3] bg-[#161B22] font-mono">
+        <span>CloudCompile Sandbox Platform</span>
+        <button onClick={() => onNavigate('/')} className="hover:text-[#E6EDF3] cursor-pointer">
+          Home
+        </button>
       </footer>
     </div>
   )

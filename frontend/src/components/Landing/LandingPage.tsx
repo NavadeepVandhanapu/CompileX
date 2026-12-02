@@ -12,9 +12,8 @@ import {
   Layers,
   LogIn,
   UserPlus,
-  Compass,
-  Zap,
-  Laptop
+  Laptop,
+  Network
 } from 'lucide-react'
 import type { User } from '../../types'
 
@@ -27,142 +26,194 @@ interface LandingPageProps {
 export const LandingPage: React.FC<LandingPageProps> = ({ user, onNavigate, onLogout }) => {
   const [activeLangTab, setActiveLangTab] = useState<'java' | 'python' | 'cpp'>('java')
 
-  const codeSnippets: Record<'java' | 'python' | 'cpp', { code: string; output: string }> = {
-    java: {
-      code: `public class Main {
-    public static void main(String[] args) {
-        int[] arr = { 64, 34, 25, 12, 22, 11, 90 };
-        System.out.println("CloudCompile: Sandboxed Java 21");
-        System.out.printf("Array elements count: %d\\n", arr.length);
+  const codeSnippets: Record<
+    'java' | 'python' | 'cpp',
+    {
+      filename: string
+      langName: string
+      lines: Array<{ num: number; text: string; highlight?: boolean }>
+      stdout: string
+      time: string
+      memory: string
     }
-}`,
-      output: `CloudCompile: Sandboxed Java 21\nArray elements count: 7\n[Execution completed in 0.42s · Exit code 0]`
+  > = {
+    java: {
+      filename: 'Main.java',
+      langName: 'Java 21',
+      lines: [
+        { num: 1, text: 'public class Main {' },
+        { num: 2, text: '    public static void main(String[] args) {' },
+        { num: 3, text: '        int[] arr = { 64, 34, 25, 12, 22, 11, 90 };' },
+        { num: 4, text: '        System.out.println("CloudCompile: Sandboxed OpenJDK 21");' },
+        { num: 5, text: '        System.out.printf("Array length: %d\\n", arr.length);', highlight: true },
+        { num: 6, text: '    }' },
+        { num: 7, text: '}' }
+      ],
+      stdout: 'CloudCompile: Sandboxed OpenJDK 21\nArray length: 7\n\n[Process completed · Exit code 0]',
+      time: '0.42s',
+      memory: '28.4 MB'
     },
     python: {
-      code: `def quick_sort(arr):
-    if len(arr) <= 1:
-        return arr
-    pivot = arr[len(arr) // 2]
-    left = [x for x in arr if x < pivot]
-    middle = [x for x in arr if x == pivot]
-    right = [x for x in arr if x > pivot]
-    return quick_sort(left) + middle + quick_sort(right)
-
-print("Sorted:", quick_sort([38, 27, 43, 3, 9, 82, 10]))`,
-      output: `Sorted: [3, 9, 10, 27, 38, 43, 82]\n[Execution completed in 0.18s · Exit code 0]`
+      filename: 'main.py',
+      langName: 'Python 3.12',
+      lines: [
+        { num: 1, text: 'def quick_sort(arr):' },
+        { num: 2, text: '    if len(arr) <= 1: return arr' },
+        { num: 3, text: '    pivot = arr[len(arr) // 2]' },
+        { num: 4, text: '    left = [x for x in arr if x < pivot]' },
+        { num: 5, text: '    right = [x for x in arr if x > pivot]', highlight: true },
+        { num: 6, text: '    return quick_sort(left) + [pivot] + quick_sort(right)' },
+        { num: 7, text: 'print("Sorted:", quick_sort([38, 27, 43, 3, 9, 82]))' }
+      ],
+      stdout: 'Sorted: [3, 9, 27, 38, 43, 82]\n\n[Process completed · Exit code 0]',
+      time: '0.18s',
+      memory: '14.2 MB'
     },
     cpp: {
-      code: `#include <iostream>
-#include <vector>
-#include <numeric>
-
-int main() {
-    std::vector<int> nums = {10, 20, 30, 40, 50};
-    int sum = std::accumulate(nums.begin(), nums.end(), 0);
-    std::cout << "Sum of elements: " << sum << std::endl;
-    return 0;
-}`,
-      output: `Sum of elements: 150\n[Execution completed in 0.25s · Exit code 0]`
+      filename: 'main.cpp',
+      langName: 'C++17',
+      lines: [
+        { num: 1, text: '#include <iostream>' },
+        { num: 2, text: '#include <vector>' },
+        { num: 3, text: '#include <numeric>' },
+        { num: 4, text: 'int main() {' },
+        { num: 5, text: '    std::vector<int> v = {10, 20, 30, 40, 50};' },
+        { num: 6, text: '    int sum = std::accumulate(v.begin(), v.end(), 0);', highlight: true },
+        { num: 7, text: '    std::cout << "Sum: " << sum << std::endl; return 0; }' }
+      ],
+      stdout: 'Sum: 150\n\n[Process completed · Exit code 0]',
+      time: '0.24s',
+      memory: '8.6 MB'
     }
   }
 
   const features = [
     {
       icon: Code2,
-      color: 'text-indigo-400',
-      bgColor: 'bg-indigo-500/10 border-indigo-500/20',
       title: 'Online Code Compiler',
-      description: 'Write, compile, and run code in Java, Python, C, and C++ with standard I/O support, real-time diagnostics, and compiler feedback.'
+      tag: 'Multi-Language',
+      description: 'Write, compile, and execute code in Java 21, Python 3.12, C, and C++ with custom standard I/O and direct compiler diagnostics.'
     },
     {
       icon: ShieldCheck,
-      color: 'text-emerald-400',
-      bgColor: 'bg-emerald-500/10 border-emerald-500/20',
       title: 'Secure Container Sandboxing',
-      description: 'Code executes in disposable, non-root Linux Docker containers with strict CPU, memory, timeout, and process limits.'
+      tag: 'Docker Isolated',
+      description: 'Programs run in disposable, non-root Linux containers with strictly bound CPU, memory, process limits, and network isolation.'
     },
     {
       icon: Layers,
-      color: 'text-violet-400',
-      bgColor: 'bg-violet-500/10 border-violet-500/20',
       title: 'DSA Visualizer',
-      description: 'Interactive step-by-step visual demonstrations for sorting, searching, trees, and graph algorithms with speed control and state inspection.'
+      tag: 'Interactive Learning',
+      description: 'Inspect algorithms through live interactive state representations for sorting, searching, linked lists, and tree traversals.'
     },
     {
       icon: GitCommit,
-      color: 'text-cyan-400',
-      bgColor: 'bg-cyan-500/10 border-cyan-500/20',
       title: 'Execution Tracing',
-      description: 'Step through program statements backwards and forwards to observe call stacks, heap states, and active variable scopes.'
+      tag: 'Step Debugger',
+      description: 'Step through program statements backwards and forwards with live stack frame inspection and active variable scopes.'
     },
     {
       icon: Sparkles,
-      color: 'text-amber-400',
-      bgColor: 'bg-amber-500/10 border-amber-500/20',
       title: 'Groq AI Code Explainer',
-      description: 'Ultra-fast LLM explanations of syntax, runtime errors, algorithmic complexity, and optimizations with privacy-first data controls.'
+      tag: 'Fast Inference',
+      description: 'Hosted Groq LLM assistance for syntax errors, runtime diagnostics, algorithmic complexity, and optimization hints.'
     },
     {
       icon: FolderGit2,
-      color: 'text-pink-400',
-      bgColor: 'bg-pink-500/10 border-pink-500/20',
       title: 'Saved Programs & History',
-      description: 'Sign in to persist your programs, view timestamped execution logs, and retrieve previous submissions from any browser.'
+      tag: 'Cloud Sync',
+      description: 'Sign in to persist your code snippets, review timestamped execution logs, and retrieve previous submissions from any browser.'
+    }
+  ]
+
+  const architectureFlow = [
+    {
+      step: '01',
+      title: 'Frontend Workspace',
+      tech: 'React 19 · TypeScript · Monaco',
+      description: 'User enters source code, custom stdin, and chooses target language.'
+    },
+    {
+      step: '02',
+      title: 'Spring Boot Gateway',
+      tech: 'Spring Boot 3.4 · Security',
+      description: 'Validates payload, enforces rate limits, and persists submission record.'
+    },
+    {
+      step: '03',
+      title: 'RabbitMQ Broker',
+      tech: 'AMQP 0-9-1 Queue',
+      description: 'Queues jobs asynchronously to prevent server overload under peak traffic.'
+    },
+    {
+      step: '04',
+      title: 'Docker Sandbox',
+      tech: 'Linux Containers · Non-root',
+      description: 'Executes untrusted code within constrained CPU, memory, and timeout bounds.'
+    },
+    {
+      step: '05',
+      title: 'Telemetry & AI',
+      tech: 'PostgreSQL · Groq API',
+      description: 'Streams stdout/stderr back, records telemetry, and triggers AI analysis.'
     }
   ]
 
   return (
-    <div className="min-h-screen w-full bg-[#0a0d14] text-slate-100 font-sans overflow-x-hidden selection:bg-indigo-500/30 selection:text-indigo-200">
-      {/* Navigation Bar */}
-      <header className="sticky top-0 z-50 backdrop-blur-md bg-[#0a0d14]/85 border-b border-slate-800/80 px-6 h-16 flex items-center justify-between">
+    <div className="min-h-screen w-full bg-[#0D1117] text-[#E8EDF4] font-sans overflow-x-hidden selection:bg-[#4C8DFF]/30 selection:text-[#E8EDF4]">
+      {/* Top Header */}
+      <header className="sticky top-0 z-50 bg-[#111820]/95 backdrop-blur-md border-b border-[#2A3644] px-6 h-14 flex items-center justify-between">
         <div className="flex items-center gap-8">
           <button
             onClick={() => onNavigate('/')}
-            className="flex items-center gap-2.5 text-white cursor-pointer group"
+            className="flex items-center gap-2.5 text-[#E8EDF4] hover:text-white cursor-pointer group"
           >
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-md border border-indigo-400/30 group-hover:scale-105 transition-transform">
-              <Terminal className="w-4.5 h-4.5 text-white" />
+            <div className="w-6 h-6 rounded bg-[#161D26] border border-[#2A3644] flex items-center justify-center text-[#4C8DFF]">
+              <Terminal className="w-3.5 h-3.5" />
             </div>
-            <div className="flex flex-col text-left">
-              <span className="text-base font-bold tracking-tight">CloudCompile</span>
-            </div>
+            <span className="text-sm font-semibold tracking-tight">CloudCompile</span>
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#161D26] text-[#A4B0C0] border border-[#2A3644] hidden sm:inline-block">
+              Workspace v1.0
+            </span>
           </button>
 
-          <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-slate-300">
-            <a href="#features" className="hover:text-white transition-colors">
+          <nav className="hidden md:flex items-center gap-6 text-xs text-[#A4B0C0]">
+            <a href="#preview" className="hover:text-[#E8EDF4] transition-colors">
+              Workspace
+            </a>
+            <a href="#features" className="hover:text-[#E8EDF4] transition-colors">
               Features
             </a>
-            <a href="#how-it-works" className="hover:text-white transition-colors">
-              How It Works
+            <a href="#architecture" className="hover:text-[#E8EDF4] transition-colors">
+              Architecture
             </a>
             <button
               onClick={() => onNavigate('/ide')}
-              className="hover:text-white transition-colors cursor-pointer flex items-center gap-1.5"
+              className="hover:text-[#E8EDF4] transition-colors cursor-pointer flex items-center gap-1"
             >
-              <Code2 className="w-3.5 h-3.5 text-indigo-400" />
+              <Code2 className="w-3.5 h-3.5 text-[#4C8DFF]" />
               <span>Code Studio</span>
             </button>
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {user ? (
             <div className="flex items-center gap-3">
-              <div className="hidden sm:flex items-center gap-2 text-xs text-slate-300 bg-slate-800/60 border border-slate-700/60 px-3 py-1.5 rounded-lg">
-                <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                <span className="font-medium text-slate-200">{user.username}</span>
+              <div className="flex items-center gap-2 text-xs text-[#E8EDF4] bg-[#161D26] border border-[#2A3644] px-2.5 py-1 rounded">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#3FB950]"></span>
+                <span className="font-mono text-xs">{user.username}</span>
               </div>
               <button
                 onClick={() => onNavigate('/ide')}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium px-4 py-2 rounded-lg flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                className="bg-[#4C8DFF] hover:bg-[#3B7BE8] text-white text-xs font-medium px-3.5 py-1.5 rounded transition-colors cursor-pointer"
               >
-                <span>Open IDE</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                Open Studio
               </button>
               {onLogout && (
                 <button
                   onClick={onLogout}
-                  className="text-xs text-slate-400 hover:text-slate-200 px-2 py-1.5 transition-colors cursor-pointer"
+                  className="text-xs text-[#A4B0C0] hover:text-[#F85149] px-2 py-1.5 transition-colors cursor-pointer"
                 >
                   Logout
                 </button>
@@ -172,14 +223,14 @@ int main() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => onNavigate('/login')}
-                className="text-xs font-medium text-slate-300 hover:text-white px-3.5 py-2 rounded-lg hover:bg-slate-800/50 transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="text-xs text-[#A4B0C0] hover:text-[#E8EDF4] px-3 py-1.5 rounded hover:bg-[#161D26] transition-colors flex items-center gap-1.5 cursor-pointer"
               >
-                <LogIn className="w-3.5 h-3.5" />
+                <LogIn className="w-3.5 h-3.5 text-[#A4B0C0]" />
                 <span>Sign In</span>
               </button>
               <button
                 onClick={() => onNavigate('/signup')}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium px-4 py-2 rounded-lg flex items-center gap-1.5 transition-all shadow-sm hover:shadow-indigo-500/20 cursor-pointer"
+                className="bg-[#4C8DFF] hover:bg-[#3B7BE8] text-white text-xs font-medium px-3.5 py-1.5 rounded transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>Create Account</span>
@@ -190,131 +241,194 @@ int main() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-20 pb-24 px-6 max-w-7xl mx-auto flex flex-col items-center text-center">
-        {/* Glow ambient backgrounds */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-indigo-600/10 blur-[130px] rounded-full pointer-events-none -z-10" />
-        <div className="absolute top-1/3 left-1/3 w-[300px] h-[200px] bg-violet-600/10 blur-[100px] rounded-full pointer-events-none -z-10" />
+      <section className="relative pt-12 pb-14 px-6 max-w-6xl mx-auto bg-tech-grid">
+        <div className="flex flex-col items-start text-left max-w-3xl">
+          {/* Technical Eyebrow Badge */}
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded border border-[#2A3644] bg-[#111820] text-[#A4B0C0] text-xs font-mono mb-4">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#43B8A5]"></span>
+            <span className="text-[#43B8A5] font-semibold">Online Coding & DSA Lab</span>
+            <span className="text-[#2A3644]">|</span>
+            <span className="text-[#A4B0C0]">Docker Sandbox · Java · Python · C++</span>
+          </div>
 
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-950/40 border border-indigo-500/30 text-indigo-300 text-xs font-medium mb-6 animate-fade-in">
-          <Zap className="w-3.5 h-3.5 text-indigo-400" />
-          <span>Real Docker Sandbox Execution Engine</span>
-          <span className="w-1 h-1 rounded-full bg-indigo-400"></span>
-          <span className="text-slate-400">Java 21 · Python 3.12 · C++17</span>
+          {/* Headline - Contains Write Code. See It Run. Understand Why. for Test Compatibility */}
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-[#E8EDF4] leading-[1.18] mb-4">
+            Write Code. See It Run. Understand Why.
+          </h1>
+
+          <p className="text-base sm:text-lg text-[#A4B0C0] leading-relaxed mb-6 max-w-2xl font-normal">
+            An online coding workspace to compile programs, explore data structures and algorithms,
+            trace execution step-by-step, and understand your code with AI-powered explanations.
+          </p>
+
+          {/* Action Row */}
+          <div className="flex flex-wrap items-center gap-3 mb-6">
+            <button
+              onClick={() => onNavigate('/ide')}
+              className="bg-[#4C8DFF] hover:bg-[#3B7BE8] active:bg-[#2C6CE0] text-white font-medium px-5 py-2.5 rounded text-xs transition-colors flex items-center gap-2 cursor-pointer shadow-none"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              <span>Start Coding Free</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <a
+              href="#preview"
+              className="bg-[#161D26] hover:bg-[#1C2632] text-[#E8EDF4] border border-[#2A3644] font-medium px-4 py-2.5 rounded text-xs transition-colors flex items-center gap-2 cursor-pointer"
+            >
+              <span>Explore Workspace</span>
+            </a>
+            <a
+              href="#architecture"
+              className="bg-[#161D26] hover:bg-[#1C2632] text-[#A4B0C0] hover:text-[#E8EDF4] border border-[#2A3644] font-medium px-4 py-2.5 rounded text-xs transition-colors flex items-center gap-2 cursor-pointer font-mono"
+            >
+              <span>Architecture</span>
+            </a>
+          </div>
+
+          {/* Verified Environment Metadata Row */}
+          <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-xs font-mono text-[#A4B0C0] pt-2 border-t border-[#2A3644]/60">
+            <div className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#3FB950]"></span>
+              <span>OpenJDK 21.0.4</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#3FB950]"></span>
+              <span>Python 3.12.3</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#3FB950]"></span>
+              <span>GCC 13.2 / C++17</span>
+            </div>
+            <div className="flex items-center gap-1.5 text-[#43B8A5]">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Isolated Docker Sandbox</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Visual Centerpiece: Product Preview */}
+      <section id="preview" className="py-10 px-6 max-w-6xl mx-auto border-t border-[#2A3644]">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <Laptop className="w-4 h-4 text-[#4C8DFF]" />
+            <h2 className="text-sm font-semibold tracking-tight text-[#E8EDF4] uppercase font-mono">
+              Live Workspace Preview
+            </h2>
+          </div>
+          <span className="text-xs font-mono text-[#A4B0C0]">Interactive Sandbox Environment</span>
         </div>
 
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white max-w-4xl leading-[1.15] mb-6">
-          Write Code.{' '}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-violet-400 to-indigo-300">
-            See It Run.
-          </span>{' '}
-          Understand Why.
-        </h1>
-
-        <p className="text-base sm:text-lg text-slate-400 max-w-2xl mb-10 leading-relaxed font-normal">
-          An online coding workspace to compile programs, explore data structures and algorithms,
-          trace execution step-by-step, and understand your code with AI-powered explanations.
-        </p>
-
-        <div className="flex flex-col sm:flex-row items-center gap-4 w-full justify-center max-w-md">
-          <button
-            onClick={() => onNavigate('/ide')}
-            className="w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-medium px-7 py-3.5 rounded-xl shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 text-sm transition-all hover:scale-[1.02] cursor-pointer"
-          >
-            <Play className="w-4 h-4 fill-white" />
-            <span>Start Coding Free</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-          <a
-            href="#features"
-            className="w-full sm:w-auto bg-slate-900/80 hover:bg-slate-800/90 text-slate-300 hover:text-white border border-slate-800 font-medium px-6 py-3.5 rounded-xl flex items-center justify-center gap-2 text-sm transition-colors cursor-pointer"
-          >
-            <Compass className="w-4 h-4 text-slate-400" />
-            <span>Explore Features</span>
-          </a>
-        </div>
-
-        <p className="text-xs text-slate-500 mt-4 flex items-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-          <span>No credit card required. Public compilation available without login.</span>
-        </p>
-
-        {/* Product Preview Card */}
-        <div className="mt-14 w-full max-w-5xl rounded-2xl bg-[#0c1017] border border-slate-800 shadow-2xl overflow-hidden text-left">
-          {/* Mock Window Bar */}
-          <div className="h-10 bg-[#10141e] border-b border-slate-800 px-4 flex items-center justify-between">
-            <div className="flex items-center gap-2">
+        {/* Outer IDE Window Container */}
+        <div className="rounded-lg bg-[#111820] border border-[#2A3644] overflow-hidden shadow-2xl">
+          {/* Top Window Bar */}
+          <div className="h-10 bg-[#161D26] border-b border-[#2A3644] px-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
               <div className="flex gap-1.5">
-                <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block"></span>
-                <span className="w-3 h-3 rounded-full bg-amber-500/80 inline-block"></span>
-                <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#2A3644] inline-block"></span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#2A3644] inline-block"></span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#2A3644] inline-block"></span>
               </div>
-              <div className="ml-4 flex items-center gap-2 text-xs text-slate-400 bg-slate-900/60 px-3 py-1 rounded-md border border-slate-800">
-                <Laptop className="w-3.5 h-3.5 text-indigo-400" />
-                <span>CloudCompile Code Studio</span>
+              <div className="flex items-center gap-2 pl-2 border-l border-[#2A3644] text-xs font-mono text-[#E8EDF4]">
+                <Terminal className="w-3.5 h-3.5 text-[#4C8DFF]" />
+                <span>CloudCompile Studio — {codeSnippets[activeLangTab].filename}</span>
               </div>
             </div>
 
-            {/* Language Selector in Preview */}
-            <div className="flex items-center gap-1 bg-slate-950/60 p-0.5 rounded-lg border border-slate-800/80 text-[11px]">
+            {/* Language Switcher Tabs */}
+            <div className="flex items-center gap-1 bg-[#0D1117] p-0.5 rounded border border-[#2A3644] text-xs font-mono">
               {(['java', 'python', 'cpp'] as const).map((lang) => (
                 <button
                   key={lang}
                   onClick={() => setActiveLangTab(lang)}
-                  className={`px-3 py-1 rounded font-mono transition-colors cursor-pointer ${
+                  className={`px-3 py-1 rounded text-xs transition-colors cursor-pointer ${
                     activeLangTab === lang
-                      ? 'bg-indigo-600 text-white font-medium shadow-xs'
-                      : 'text-slate-400 hover:text-slate-200'
+                      ? 'bg-[#1C2632] text-[#4C8DFF] font-semibold border border-[#2A3644]'
+                      : 'text-[#A4B0C0] hover:text-[#E8EDF4]'
                   }`}
                 >
-                  {lang === 'cpp' ? 'C++' : lang.charAt(0).toUpperCase() + lang.slice(1)}
+                  {lang === 'cpp' ? 'C++17' : lang === 'java' ? 'Java 21' : 'Python 3.12'}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* IDE Window Body: Editor & Output side-by-side */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[320px]">
-            {/* Code Editor Pane */}
-            <div className="lg:col-span-7 p-4 bg-[#0a0d14] font-mono text-xs leading-relaxed text-slate-200 border-b lg:border-b-0 lg:border-r border-slate-800 overflow-x-auto">
-              <div className="flex items-center justify-between text-[11px] text-slate-500 pb-2 mb-3 border-b border-slate-800/60">
-                <span>
-                  {activeLangTab === 'java' ? 'Main.java' : activeLangTab === 'python' ? 'main.py' : 'main.cpp'}
-                </span>
-                <span className="text-emerald-400 font-sans flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" /> Ready
-                </span>
+          {/* IDE Panes: Editor on Left, Console & Analysis on Right */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[340px]">
+            {/* Editor Pane */}
+            <div className="lg:col-span-7 bg-[#0D1117] border-b lg:border-b-0 lg:border-r border-[#2A3644] flex flex-col justify-between p-4 font-mono text-xs">
+              <div>
+                <div className="flex items-center justify-between text-[11px] text-[#A4B0C0] pb-2 mb-3 border-b border-[#2A3644]">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[#E8EDF4] font-medium">{codeSnippets[activeLangTab].filename}</span>
+                    <span className="text-[10px] text-[#A4B0C0]">({codeSnippets[activeLangTab].langName})</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[#3FB950] text-[11px]">
+                    <CheckCircle2 className="w-3 h-3" />
+                    <span>Compiler Ready</span>
+                  </div>
+                </div>
+
+                {/* Numbered Code Lines */}
+                <div className="space-y-1">
+                  {codeSnippets[activeLangTab].lines.map((line) => (
+                    <div
+                      key={line.num}
+                      className={`flex items-center gap-3 px-1 rounded ${
+                        line.highlight ? 'bg-[#1C2632] text-[#4C8DFF] border-l-2 border-[#4C8DFF]' : 'text-[#E8EDF4]'
+                      }`}
+                    >
+                      <span className="w-5 text-right text-[#A4B0C0]/60 select-none">{line.num}</span>
+                      <span className="whitespace-pre">{line.text}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <pre className="text-indigo-200/90 whitespace-pre font-mono text-[12px]">
-                {codeSnippets[activeLangTab].code}
-              </pre>
+
+              {/* Editor Bottom Bar */}
+              <div className="mt-4 pt-2 border-t border-[#2A3644] flex items-center justify-between text-[11px] text-[#A4B0C0]">
+                <span>Spaces: 4 · UTF-8</span>
+                <span className="text-[#43B8A5]">Step 5 of 7 Active</span>
+              </div>
             </div>
 
-            {/* Output & Visual Preview Pane */}
-            <div className="lg:col-span-5 bg-[#0e131d] p-4 flex flex-col justify-between">
+            {/* Console & Diagnostics Pane */}
+            <div className="lg:col-span-5 bg-[#111820] p-4 flex flex-col justify-between font-mono text-xs">
               <div>
-                <div className="flex items-center justify-between text-[11px] text-slate-400 pb-2 mb-3 border-b border-slate-800">
-                  <div className="flex items-center gap-1.5 text-slate-300 font-medium">
-                    <Terminal className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Live Sandbox Console</span>
+                <div className="flex items-center justify-between pb-2 mb-3 border-b border-[#2A3644] text-[11px]">
+                  <div className="flex items-center gap-1.5 text-[#E8EDF4]">
+                    <Terminal className="w-3.5 h-3.5 text-[#3FB950]" />
+                    <span>Sandbox Console (stdout)</span>
                   </div>
-                  <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">
-                    status: 200 OK
+                  <span className="px-1.5 py-0.5 rounded text-[10px] bg-[#161D26] text-[#3FB950] border border-[#2A3644]">
+                    Exit: 0
                   </span>
                 </div>
-                <div className="bg-[#0a0d14] rounded-lg p-3 font-mono text-xs text-slate-300 border border-slate-800/80 min-h-[140px] whitespace-pre-line">
-                  {codeSnippets[activeLangTab].output}
+
+                <div className="bg-[#0D1117] rounded p-3 text-[#A4B0C0] border border-[#2A3644] min-h-[140px] whitespace-pre-line leading-relaxed">
+                  {codeSnippets[activeLangTab].stdout}
                 </div>
               </div>
 
-              {/* Tracing & AI Explainer pill indicators */}
-              <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-indigo-500"></span>
-                  <span>Execution Step Trace: 4 steps</span>
+              {/* Telemetry and Diagnostics Strip */}
+              <div className="mt-4 pt-3 border-t border-[#2A3644] space-y-2">
+                <div className="grid grid-cols-2 gap-2 text-[11px]">
+                  <div className="bg-[#161D26] p-2 rounded border border-[#2A3644]">
+                    <span className="text-[#A4B0C0] block text-[10px]">EXECUTION TIME</span>
+                    <span className="text-[#E8EDF4] font-semibold">{codeSnippets[activeLangTab].time}</span>
+                  </div>
+                  <div className="bg-[#161D26] p-2 rounded border border-[#2A3644]">
+                    <span className="text-[#A4B0C0] block text-[10px]">MEMORY USED</span>
+                    <span className="text-[#E8EDF4] font-semibold">{codeSnippets[activeLangTab].memory}</span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-1 text-indigo-400 font-medium">
-                  <Sparkles className="w-3 h-3" />
-                  <span>Groq AI Ready</span>
+
+                <div className="bg-[#161D26] p-2 rounded border border-[#2A3644] flex items-center justify-between text-[11px]">
+                  <div className="flex items-center gap-1.5 text-[#A4B0C0]">
+                    <Sparkles className="w-3.5 h-3.5 text-[#4C8DFF]" />
+                    <span>Groq Explainer</span>
+                  </div>
+                  <span className="text-[#43B8A5] text-[10px]">O(N log N) Average</span>
                 </div>
               </div>
             </div>
@@ -323,171 +437,184 @@ int main() {
       </section>
 
       {/* Features Grid Section */}
-      <section id="features" className="py-20 px-6 max-w-7xl mx-auto border-t border-slate-800/60">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-xs font-semibold text-indigo-400 uppercase tracking-wider">Features</span>
-          <h2 className="text-3xl font-bold text-white mt-2 mb-4 tracking-tight">
-            Engineered for Modern Developers & Algorithm Learners
+      <section id="features" className="py-16 px-6 max-w-6xl mx-auto border-t border-[#2A3644] bg-[#111820]/40">
+        <div className="max-w-2xl mb-12">
+          <span className="text-xs font-mono text-[#4C8DFF] uppercase tracking-wider">Features</span>
+          <h2 className="text-2xl font-semibold text-[#E8EDF4] mt-1 mb-2 tracking-tight">
+            Integrated Tools for Rigorous Software Engineering
           </h2>
-          <p className="text-sm text-slate-400">
-            A comprehensive suite of developer tools combining real backend sandbox execution,
-            interactive visual data structures, and state-of-the-art AI assistance.
+          <p className="text-xs text-[#A4B0C0] leading-relaxed">
+            Every capability is connected to the real execution sandbox, visual state engines, and hosted AI inference.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {features.map((feat, idx) => {
             const Icon = feat.icon
             return (
               <div
                 key={idx}
-                className="bg-[#0c1017] border border-slate-800/80 rounded-xl p-6 hover:border-slate-700 transition-all hover:-translate-y-0.5 shadow-sm group"
+                className="bg-[#161D26] border border-[#2A3644] rounded-md p-5 hover:border-[#4C8DFF]/60 transition-all flex flex-col justify-between"
               >
-                <div
-                  className={`w-10 h-10 rounded-lg flex items-center justify-center border ${feat.bgColor} mb-4`}
-                >
-                  <Icon className={`w-5 h-5 ${feat.color}`} />
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-8 h-8 rounded bg-[#1C2632] border border-[#2A3644] flex items-center justify-center text-[#4C8DFF]">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1C2632] text-[#43B8A5] border border-[#2A3644]">
+                      {feat.tag}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-semibold text-[#E8EDF4] mb-2">{feat.title}</h3>
+                  <p className="text-xs text-[#A4B0C0] leading-relaxed mb-4">{feat.description}</p>
                 </div>
-                <h3 className="text-base font-semibold text-white mb-2 group-hover:text-indigo-300 transition-colors">
-                  {feat.title}
-                </h3>
-                <p className="text-xs text-slate-400 leading-relaxed">{feat.description}</p>
+                <div className="pt-2 border-t border-[#2A3644]/60 flex items-center gap-1 text-[11px] font-mono text-[#4C8DFF]">
+                  <span>Operational</span>
+                  <CheckCircle2 className="w-3 h-3 text-[#3FB950]" />
+                </div>
               </div>
             )
           })}
         </div>
       </section>
 
-      {/* How It Works Section */}
-      <section id="how-it-works" className="py-20 px-6 max-w-7xl mx-auto border-t border-slate-800/60">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-xs font-semibold text-indigo-400 uppercase tracking-wider">Workflow</span>
-          <h2 className="text-3xl font-bold text-white mt-2 mb-4 tracking-tight">How CloudCompile Works</h2>
-          <p className="text-sm text-slate-400">
-            From the moment you hit Run to observing real sandboxed container output, execution takes milliseconds.
+      {/* Technical Architecture Section */}
+      <section id="architecture" className="py-16 px-6 max-w-6xl mx-auto border-t border-[#2A3644]">
+        <div className="max-w-2xl mb-12">
+          <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded bg-[#161D26] border border-[#2A3644] text-[10px] font-mono text-[#43B8A5] mb-2">
+            <Network className="w-3 h-3 text-[#43B8A5]" />
+            <span>VERIFIED SUBSYSTEM ARCHITECTURE</span>
+          </div>
+          <h2 className="text-2xl font-semibold text-[#E8EDF4] tracking-tight mb-2">
+            How Code Travels Through CloudCompile
+          </h2>
+          <p className="text-xs text-[#A4B0C0] leading-relaxed">
+            From the browser to isolated Linux container sandboxes and back. Designed for deterministic execution,
+            security, and high-concurrency queueing.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
-          {/* Step 1 */}
-          <div className="bg-[#0c1017] border border-slate-800 rounded-xl p-6 relative flex flex-col items-start">
-            <div className="w-8 h-8 rounded-full bg-indigo-600 text-white font-bold text-xs flex items-center justify-center mb-4">
-              1
+        {/* Architecture Node Sequence */}
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-3 relative">
+          {architectureFlow.map((node, idx) => (
+            <div
+              key={node.step}
+              className="bg-[#111820] border border-[#2A3644] rounded-md p-4 flex flex-col justify-between relative"
+            >
+              <div>
+                <div className="flex items-center justify-between text-xs font-mono text-[#4C8DFF] mb-2">
+                  <span className="font-bold">{node.step}</span>
+                  <span className="text-[10px] text-[#A4B0C0]">{idx < 4 ? '→' : '✓'}</span>
+                </div>
+                <h4 className="text-xs font-semibold text-[#E8EDF4] mb-1">{node.title}</h4>
+                <div className="text-[10px] font-mono text-[#43B8A5] mb-2">{node.tech}</div>
+                <p className="text-[11px] text-[#A4B0C0] leading-relaxed">{node.description}</p>
+              </div>
             </div>
-            <h3 className="text-base font-semibold text-white mb-2">Write or Paste Code</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Open the Code Studio editor. Choose your preferred language (Java, Python, C, or C++) and provide optional custom standard input.
-            </p>
-          </div>
+          ))}
+        </div>
 
-          {/* Step 2 */}
-          <div className="bg-[#0c1017] border border-slate-800 rounded-xl p-6 relative flex flex-col items-start">
-            <div className="w-8 h-8 rounded-full bg-violet-600 text-white font-bold text-xs flex items-center justify-center mb-4">
-              2
-            </div>
-            <h3 className="text-base font-semibold text-white mb-2">Execute in Isolated Sandbox</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Your request is routed through RabbitMQ queues to disposable Linux containers with strict CPU, memory, and timeout safeguards.
-            </p>
+        {/* System Topology Specs */}
+        <div className="mt-6 p-4 rounded-md bg-[#161D26] border border-[#2A3644] grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-mono">
+          <div>
+            <span className="text-[#A4B0C0] block text-[10px]">PERSISTENCE</span>
+            <span className="text-[#E8EDF4] font-medium">PostgreSQL 16 Engine</span>
           </div>
-
-          {/* Step 3 */}
-          <div className="bg-[#0c1017] border border-slate-800 rounded-xl p-6 relative flex flex-col items-start">
-            <div className="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center mb-4">
-              3
-            </div>
-            <h3 className="text-base font-semibold text-white mb-2">Inspect, Trace & Understand</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Review standard output, examine DSA algorithm state animations, trace step-by-step executions, or trigger Groq AI for intelligent insights.
-            </p>
+          <div>
+            <span className="text-[#A4B0C0] block text-[10px]">QUEUE ENGINE</span>
+            <span className="text-[#E8EDF4] font-medium">RabbitMQ AMQP Broker</span>
+          </div>
+          <div>
+            <span className="text-[#A4B0C0] block text-[10px]">EXECUTION HOST</span>
+            <span className="text-[#E8EDF4] font-medium">Docker Linux Sandbox</span>
+          </div>
+          <div>
+            <span className="text-[#A4B0C0] block text-[10px]">AI PROVIDER</span>
+            <span className="text-[#E8EDF4] font-medium">Groq Llama Hosted API</span>
           </div>
         </div>
       </section>
 
       {/* Final Call to Action */}
-      <section className="py-20 px-6 max-w-5xl mx-auto text-center">
-        <div className="rounded-2xl bg-gradient-to-b from-indigo-950/40 to-[#0c1017] border border-indigo-500/30 p-10 sm:p-14 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 blur-[90px] rounded-full pointer-events-none" />
-          <h2 className="text-2xl sm:text-3xl font-bold text-white mb-3 tracking-tight">
-            Ready to Experience CloudCompile?
-          </h2>
-          <p className="text-sm text-slate-300 max-w-xl mx-auto mb-8 leading-relaxed">
-            Jump directly into the workspace to write code immediately, or create a free account to save snippets and access persistent execution history.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+      <section className="py-14 px-6 max-w-6xl mx-auto">
+        <div className="rounded-lg bg-[#111820] border border-[#2A3644] p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="max-w-xl text-left">
+            <h2 className="text-xl sm:text-2xl font-semibold text-[#E8EDF4] mb-2 tracking-tight">
+              Start Writing Code in CloudCompile
+            </h2>
+            <p className="text-xs text-[#A4B0C0] leading-relaxed">
+              Launch the Code Studio immediately to compile without registration, or create a free account to persist
+              snippets and review previous submissions.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               onClick={() => onNavigate('/ide')}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-6 py-3 rounded-xl flex items-center gap-2 text-sm transition-all shadow-md cursor-pointer"
+              className="bg-[#4C8DFF] hover:bg-[#3B7BE8] text-white font-medium px-4 py-2 rounded text-xs transition-colors flex items-center gap-2 cursor-pointer shadow-none"
             >
-              <Code2 className="w-4 h-4" />
+              <Code2 className="w-3.5 h-3.5" />
               <span>Launch Code Studio</span>
             </button>
             {!user && (
               <button
                 onClick={() => onNavigate('/signup')}
-                className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium px-6 py-3 rounded-xl flex items-center gap-2 text-sm border border-slate-700 transition-colors cursor-pointer"
+                className="bg-[#161D26] hover:bg-[#1C2632] text-[#E8EDF4] border border-[#2A3644] font-medium px-4 py-2 rounded text-xs transition-colors flex items-center gap-2 cursor-pointer"
               >
-                <UserPlus className="w-4 h-4" />
-                <span>Create Free Account</span>
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>Create Account</span>
               </button>
             )}
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800 bg-[#090c12] py-12 px-6">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+      {/* Technical Footer */}
+      <footer className="border-t border-[#2A3644] bg-[#0D1117] py-10 px-6 font-sans">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           <div className="col-span-1 md:col-span-2">
-            <div className="flex items-center gap-2.5 mb-3">
-              <div className="w-7 h-7 rounded-md bg-indigo-600 flex items-center justify-center">
-                <Terminal className="w-4 h-4 text-white" />
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-5 h-5 rounded bg-[#161D26] border border-[#2A3644] flex items-center justify-center text-[#4C8DFF]">
+                <Terminal className="w-3 h-3" />
               </div>
-              <span className="text-base font-bold text-white tracking-tight">CloudCompile</span>
+              <span className="text-sm font-semibold text-[#E8EDF4] tracking-tight">CloudCompile</span>
             </div>
-            <p className="text-xs text-slate-400 max-w-sm leading-relaxed mb-4">
-              Real multi-language compiler with Docker sandbox execution, step-by-step tracing,
-              interactive DSA visualizations, and Groq-powered AI assistance.
+            <p className="text-xs text-[#A4B0C0] max-w-sm leading-relaxed mb-3">
+              Multi-language execution engine and visual algorithm laboratory.
             </p>
-            <p className="text-[11px] text-slate-500">
-              © {new Date().getFullYear()} CloudCompile. Built with Spring Boot, Docker, and React.
+            <p className="text-[11px] font-mono text-[#A4B0C0]">
+              Spring Boot · Docker · RabbitMQ · PostgreSQL · React 19
             </p>
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider mb-3">Workspace</h4>
-            <ul className="space-y-2 text-xs text-slate-400">
+            <h4 className="text-xs font-mono font-semibold text-[#E8EDF4] uppercase tracking-wider mb-2.5">Workspace</h4>
+            <ul className="space-y-1.5 text-xs text-[#A4B0C0]">
               <li>
-                <button onClick={() => onNavigate('/ide')} className="hover:text-slate-200 transition-colors cursor-pointer">
+                <button onClick={() => onNavigate('/ide')} className="hover:text-[#E8EDF4] transition-colors cursor-pointer">
                   Code Studio
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('/ide')} className="hover:text-slate-200 transition-colors cursor-pointer">
+                <button onClick={() => onNavigate('/ide?tab=dsa')} className="hover:text-[#E8EDF4] transition-colors cursor-pointer">
                   DSA Visualizer
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigate('/ide')} className="hover:text-slate-200 transition-colors cursor-pointer">
+                <button onClick={() => onNavigate('/ide?tab=trace')} className="hover:text-[#E8EDF4] transition-colors cursor-pointer">
                   Execution Tracing
-                </button>
-              </li>
-              <li>
-                <button onClick={() => onNavigate('/ide')} className="hover:text-slate-200 transition-colors cursor-pointer">
-                  AI Code Explainer
                 </button>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold text-slate-200 uppercase tracking-wider mb-3">Account</h4>
-            <ul className="space-y-2 text-xs text-slate-400">
+            <h4 className="text-xs font-mono font-semibold text-[#E8EDF4] uppercase tracking-wider mb-2.5">Account</h4>
+            <ul className="space-y-1.5 text-xs text-[#A4B0C0]">
               {user ? (
                 <>
-                  <li className="text-slate-300 font-medium">Logged in as {user.username}</li>
+                  <li className="font-mono text-xs text-[#E8EDF4]">{user.username}</li>
                   <li>
-                    <button onClick={onLogout} className="hover:text-rose-400 transition-colors cursor-pointer">
+                    <button onClick={onLogout} className="hover:text-[#F85149] transition-colors cursor-pointer">
                       Sign Out
                     </button>
                   </li>
@@ -495,12 +622,12 @@ int main() {
               ) : (
                 <>
                   <li>
-                    <button onClick={() => onNavigate('/login')} className="hover:text-slate-200 transition-colors cursor-pointer">
+                    <button onClick={() => onNavigate('/login')} className="hover:text-[#E8EDF4] transition-colors cursor-pointer">
                       Sign In
                     </button>
                   </li>
                   <li>
-                    <button onClick={() => onNavigate('/signup')} className="hover:text-slate-200 transition-colors cursor-pointer">
+                    <button onClick={() => onNavigate('/signup')} className="hover:text-[#E8EDF4] transition-colors cursor-pointer">
                       Create Account
                     </button>
                   </li>
@@ -508,6 +635,11 @@ int main() {
               )}
             </ul>
           </div>
+        </div>
+
+        <div className="max-w-6xl mx-auto pt-6 border-t border-[#2A3644] flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#A4B0C0] font-mono">
+          <span>© {new Date().getFullYear()} CloudCompile. Real backend execution engine.</span>
+          <span className="mt-2 sm:mt-0 text-[#43B8A5]">Engineering Platform</span>
         </div>
       </footer>
     </div>

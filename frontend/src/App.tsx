@@ -361,7 +361,7 @@ export function App() {
   }
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-[#0a0d14] text-slate-100 overflow-hidden font-sans select-none">
+    <div className="flex flex-col h-screen w-screen bg-[#0D1117] text-[#E6EDF3] overflow-hidden font-sans select-none">
       {/* 1. Global Header with Navigation & Authentication */}
       <Navbar
         onToggleHistory={() => startTransition(() => setIsHistoryOpen((prev) => !prev))}
@@ -434,10 +434,10 @@ export function App() {
               {/* Draggable Vertical Splitter Divider on Desktop */}
               <div
                 onMouseDown={() => setIsDraggingSplitter(true)}
-                className="hidden md:flex items-center justify-center w-1.5 hover:w-2 bg-[#0c1017] hover:bg-indigo-600/80 cursor-col-resize transition-all select-none z-10 border-x border-slate-800/80 group"
+                className="hidden md:flex items-center justify-center w-1.5 hover:w-2 bg-[#161B22] hover:bg-[#2F81F7] cursor-col-resize transition-all select-none z-10 border-x border-[#30363D] group"
                 title="Drag to resize editor and console"
               >
-                <div className="w-0.5 h-6 rounded-full bg-slate-700 group-hover:bg-white transition-colors" />
+                <div className="w-0.5 h-6 rounded-full bg-[#30363D] group-hover:bg-white transition-colors" />
               </div>
 
               {/* Right Side: Output & Diagnostics Console */}
